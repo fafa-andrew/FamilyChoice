@@ -10,8 +10,8 @@ public static class CustomerQueries
         if (string.IsNullOrEmpty(term)) return query;
 
         return query.Where(x =>
-            (x.FirstName + " " + x.LastName).Contains(term, StringComparison.CurrentCultureIgnoreCase) ||
-            x.Location.Contains(term, StringComparison.CurrentCultureIgnoreCase) ||
+            (x.FirstName + " " + x.LastName).ToLower().Contains(term) ||
+            x.Location.ToLower().Contains(term) ||
             (x.Landmark != null && x.Landmark.ToLower().Contains(term)));
     }
 }

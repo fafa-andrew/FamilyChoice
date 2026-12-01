@@ -19,7 +19,7 @@ public static class ProductQueries
         if (string.IsNullOrEmpty(term)) return query;
 
         return query.Where(x =>
-            x.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase) ||
+            x.Name.ToLower().Contains(term) ||
             (x.LocalName != null && x.LocalName.ToLower().Contains(term)));
     }
 }

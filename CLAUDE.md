@@ -9,6 +9,7 @@ Hosts:
 
 ## Agreed JavaScript exceptions
 - Admin dashboard money-received chart: c3 (with d3) from Admin/wwwroot/libs, set up in Admin/wwwroot/js/pages/dashboard-chart.init.js using jQuery. The view only puts the server-calculated day labels and amounts in `data-` attributes; the script only draws them
+- Website uses its own storefront design, not the admin template: Tailwind from its CDN (pinned version) with its theme config in Website/wwwroot/js/tailwind-config.js, colours and dark mode in Website/wwwroot/css/site.css. Pages are rendered on the server; search, category filters, cart changes and sign-in are plain forms, not JavaScript
 
 ## Commands (only when asked)
 - Build: dotnet build FamilyChoice.sln

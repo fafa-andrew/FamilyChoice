@@ -23,11 +23,10 @@ public sealed class PaymentService(
 {
     private readonly IBaseRepository<Payment> _paymentRepository = paymentRepository;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
-    private readonly IMapper _mapper = mapper;
 
     public async Task MarkRefundedAsync(int id, CancellationToken ct = default)
     {
-        var payment = await _paymentRepository.GetAsync(id, true, q => q.Include(x => x.Order), ct);
+        var payment = await _paymentRepository.GetAsync(id, true, q => q.IncludeOrder(), ct);
         payment.MarkRefunded();
 
         var orderStateMachine = new OrderStateMachine(payment.Order);

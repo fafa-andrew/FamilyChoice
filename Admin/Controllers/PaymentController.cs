@@ -2,7 +2,6 @@ using Application.Abstractions.Identity.Auth;
 using Application.Features.Payments;
 using Domain.Entities.Payments;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Shared;
 using Vereyon.Web;
 
@@ -16,11 +15,8 @@ public class PaymentController(
 {
     public async Task<ActionResult> Index(PaymentStatus? status, string? search, int? page, CancellationToken ct)
     {
-        var filter = new PaymentFilter(status, search);
         var result = await paymentService.AllByPageAsync(
-            q => filter.Apply(q)
-                .Include(x => x.Order)
-                .Include(x => x.Customer),
+            q => q.ApplyFilter(status, search).IncludeOrderAndCustomer(),
             skip: page ?? 1);
 
         var summary = await paymentService.GetSummaryAsync(ct);

@@ -4,7 +4,6 @@ using Application.Shared;
 using Domain.DI;
 using Domain.Entities.Products;
 using MapsterMapper;
-using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Products;
 
@@ -109,6 +108,6 @@ public sealed class ProductService(
 
     private async Task<Product> GetProductWithVariantsAsync(int id, bool track, CancellationToken ct)
     {
-        return await _productRepository.GetAsync(id, track, q => q.Include(x => x.Variants), ct);
+        return await _productRepository.GetAsync(id, track, q => q.IncludeVariants(), ct);
     }
 }

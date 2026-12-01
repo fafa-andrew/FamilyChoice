@@ -3,7 +3,6 @@ using Application.Abstractions.Data.Repositories;
 using Domain.DI;
 using Domain.Entities.Orders;
 using MapsterMapper;
-using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Orders;
 
@@ -27,16 +26,13 @@ public sealed class OrderService(
 
     public async Task<OrderDto> GetWithItemsAsync(int id, CancellationToken ct = default)
     {
-        var order = await _orderRepository.GetAsync(id, false, q => q.Include(x => x.Items), ct);
+        var order = await _orderRepository.GetAsync(id, false, q => q.IncludeItems(), ct);
         return _mapper.Map<OrderDto>(order);
     }
 
     public async Task<OrderDetails> GetDetailsAsync(int id, CancellationToken ct = default)
     {
-        var order = await _orderRepository.GetAsync(id, false, q => q
-            .Include(x => x.Customer)
-            .Include(x => x.Items)
-            .Include(x => x.Payments), ct);
+        var order = await _orderRepository.GetAsync(id, false, q => q.IncludeDetails(), ct);
 
         var stateMachine = new OrderStateMachine(order);
         var permittedTriggers = stateMachine.PermittedTriggers;

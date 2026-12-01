@@ -1,4 +1,5 @@
 using Application.Abstractions.Data.Repositories;
+using Application.Features.Products;
 using Domain.DI;
 using Domain.Entities.Orders;
 using Domain.Entities.Products;
@@ -34,7 +35,7 @@ public sealed class CartService(
 
     public async Task AddItemAsync(int customerId, int productVariantId, int quantity, CancellationToken ct = default)
     {
-        var variant = await productVariantRepository.GetAsync(productVariantId, false, q => q.Include(x => x.Product), ct);
+        var variant = await productVariantRepository.GetAsync(productVariantId, false, q => q.IncludeProduct(), ct);
         var cart = await GetOrCreateCartAsync(customerId, ct);
 
         cart.AddItem(variant, quantity);
@@ -95,11 +96,7 @@ public sealed class CartService(
 
     private async Task<Cart?> FindCartAsync(int customerId, bool track, CancellationToken ct)
     {
-        var carts = cartRepository.All(q => q
-            .Include(x => x.Items)
-            .ThenInclude(x => x.ProductVariant)
-            .ThenInclude(x => x.Product), track);
-
-        return await carts.SingleOrDefaultAsync(x => x.CustomerId == customerId, ct);
+        var carts = cartRepository.All(q => q.IncludeItemsWithProducts().WhereCustomer(customerId), track);
+        return await carts.SingleOrDefaultAsync(ct);
     }
 }

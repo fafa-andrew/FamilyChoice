@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using Domain.Entities.Products;
-using Domain.Shared;
 
 namespace Application.Features.Products;
 

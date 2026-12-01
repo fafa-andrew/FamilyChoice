@@ -20,13 +20,11 @@ public class ProductController(
     IProductService productService)
     : BaseController(flashMessage, userProvider)
 {
-    private const string DuplicateSkuMessage = "That SKU is already used by another product.";
-
     public async Task<ActionResult> Index(Category? category, string? search, int? page)
     {
         var term = search?.Trim();
         var result = await productService.AllByPageAsync(
-            q => ApplyFilters(q, category, term).Include(x => x.Variants),
+            q => q.ApplyFilter(category, term).IncludeVariants(),
             skip: page ?? 1);
 
         ViewBag.Category = category;
@@ -204,9 +202,9 @@ public class ProductController(
         }
         catch (DbUpdateException)
         {
-            FlashError(DuplicateSkuMessage);
+            FlashError("That SKU is already used by another product");
         }
-        catch (Exception e) when (e is DomainException or ArgumentException or InvalidOperationException or RecordNotFoundException)
+        catch (Exception e)
         {
             FlashError(e.Message);
         }
@@ -217,19 +215,5 @@ public class ProductController(
     private void SetCategoryList()
     {
         ViewBag.CategoryList = selectListFactory.GetEnumList<Category>(doPascalSpacing: true);
-    }
-
-    private static IQueryable<Product> ApplyFilters(IQueryable<Product> query, Category? category, string? term)
-    {
-        if (category is { } value) query = query.Where(x => x.Category == value);
-        if (!string.IsNullOrEmpty(term))
-        {
-            var pattern = $"%{term}%";
-            query = query.Where(x =>
-                EF.Functions.ILike(x.Name, pattern) ||
-                (x.LocalName != null && EF.Functions.ILike(x.LocalName, pattern)));
-        }
-
-        return query;
     }
 }

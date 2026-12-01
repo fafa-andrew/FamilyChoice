@@ -1,10 +1,10 @@
 using Application.Abstractions.Data.Repositories;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Utils;
+using Application.Features.Carts;
 using Domain.DI;
 using Domain.Entities.Orders;
 using Domain.Entities.Payments;
-using Domain.Entities.Products;
 using Domain.Exceptions;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
@@ -39,12 +39,8 @@ public sealed class CheckoutService(
         if (string.IsNullOrWhiteSpace(phoneNumber))
             throw new DomainException("The customer's account has no phone number.");
 
-        var carts = cartRepository.All(q => q
-            .Include(x => x.Items)
-            .ThenInclude(x => x.ProductVariant)
-            .ThenInclude(x => x.Product), track: true);
-
-        var cart = await carts.SingleOrDefaultAsync(x => x.CustomerId == request.CustomerId, ct);
+        var carts = cartRepository.All(q => q.IncludeItemsWithProducts().WhereCustomer(request.CustomerId), track: true);
+        var cart = await carts.SingleOrDefaultAsync(ct);
         if (cart is null || cart.Items.Count == 0) throw new InvalidOperationException("Your cart is empty.");
 
         var lines = cart.Items.Select(x => (Variant: x.ProductVariant, x.Quantity)).ToList();

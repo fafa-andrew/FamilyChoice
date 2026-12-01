@@ -5,7 +5,6 @@ using Application.Features.Payments;
 using Domain.Entities.Orders;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Shared;
 using Vereyon.Web;
 
@@ -21,16 +20,13 @@ public class OrderController(
     public async Task<ActionResult> Index(OrderStatus? status, int? page, CancellationToken ct)
     {
         var result = await orderService.AllByPageAsync(
-            q => (status is { } selected
-                    ? q.Where(x => x.Status == selected)
-                    : q.Where(x => Order.OpenStatuses.Contains(x.Status)))
-                .Include(x => x.Customer),
+            q => q.ApplyStatusFilter(status).IncludeCustomer(),
             skip: page ?? 1);
 
         var counts = new Dictionary<OrderStatus, int>();
         foreach (var value in Enum.GetValues<OrderStatus>())
         {
-            var statusPage = await orderService.AllByPageAsync(q => q.Where(x => x.Status == value), take: 1);
+            var statusPage = await orderService.AllByPageAsync(q => q.WhereStatus(value), take: 1);
             counts[value] = statusPage.TotalCount;
         }
 

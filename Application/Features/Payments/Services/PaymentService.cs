@@ -11,8 +11,7 @@ namespace Application.Features.Payments;
 public interface IPaymentService : IGetAndDeleteService<Payment, PaymentDto>
 {
     Task MarkRefundedAsync(int id, CancellationToken ct = default);
-    Task<PaymentDto> GetForCustomerAsync(int id, int customerId, CancellationToken ct = default);
-    Task<IReadOnlyList<PaymentDto>> ListForOrderAsync(int orderId, CancellationToken ct = default);
+    Task<PaymentSummary> GetSummaryAsync(CancellationToken ct = default);
 }
 
 [AutoRegister]
@@ -36,23 +35,22 @@ public sealed class PaymentService(
 
         await _unitOfWork.SaveChangesAsync(ct);
     }
-
-    public async Task<PaymentDto> GetForCustomerAsync(int id, int customerId, CancellationToken ct = default)
+    
+    public async Task<PaymentSummary> GetSummaryAsync(CancellationToken ct = default)
     {
-        var payment = await _paymentRepository.GetAsync(id, ct: ct);
-        if (payment.CustomerId != customerId) throw new RecordNotFoundException($"Payment with Id={id} not found");
-
-        return _mapper.Map<PaymentDto>(payment);
-    }
-
-    public async Task<IReadOnlyList<PaymentDto>> ListForOrderAsync(int orderId, CancellationToken ct = default)
-    {
-        var payments = await _paymentRepository
-            .All(q => q
-                .Where(x => x.OrderId == orderId)
-                .OrderByDescending(x => x.CreatedOn))
+        var payments = _paymentRepository.All();
+        var totals = await payments
+            .GroupBy(x => x.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count(), Amount = g.Sum(x => x.AmountPesewas) })
             .ToListAsync(ct);
 
-        return _mapper.Map<List<PaymentDto>>(payments);
+        var succeeded = totals.SingleOrDefault(x => x.Status == PaymentStatus.Succeeded);
+        var refunded = totals.SingleOrDefault(x => x.Status == PaymentStatus.Refunded);
+
+        return new PaymentSummary(
+            succeeded?.Count ?? 0,
+            succeeded?.Amount ?? 0,
+            refunded?.Count ?? 0,
+            refunded?.Amount ?? 0);
     }
 }

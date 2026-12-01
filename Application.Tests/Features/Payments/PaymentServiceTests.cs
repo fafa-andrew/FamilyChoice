@@ -78,39 +78,4 @@ public class PaymentServiceTests
 
         await act.Should().ThrowAsync<StateTransitionException>();
     }
-
-    [Fact]
-    public async Task GetForCustomerAsync_SomeoneElsesPayment_ThrowsRecordNotFound()
-    {
-        var payment = CreatePayment(OrderIn());
-
-        var act = () => CreateSut(RepositoryMocks.For(payment)).GetForCustomerAsync(90, 8);
-
-        await act.Should().ThrowAsync<RecordNotFoundException>();
-    }
-
-    [Fact]
-    public async Task GetForCustomerAsync_OwnPayment_ReturnsMappedDto()
-    {
-        var payment = CreatePayment(OrderIn());
-
-        var result = await CreateSut(RepositoryMocks.For(payment)).GetForCustomerAsync(90, 7);
-
-        result.Id.Should().Be(90);
-        result.OrderId.Should().Be(57);
-        result.Status.Should().Be(PaymentStatus.Succeeded);
-        result.PayerPhone.Should().Be("233244123456");
-    }
-
-    [Fact]
-    public async Task ListForOrderAsync_PaymentsForSeveralOrders_ReturnsOnlyThatOrders()
-    {
-        var first = CreatePayment(OrderIn(), id: 90);
-        var otherOrder = TestEntities.CreateOrder(id: 58);
-        var second = CreatePayment(otherOrder, id: 91);
-
-        var result = await CreateSut(RepositoryMocks.For(first, second)).ListForOrderAsync(57);
-
-        result.Should().ContainSingle().Which.Id.Should().Be(90);
-    }
 }

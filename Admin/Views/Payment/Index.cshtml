@@ -1,0 +1,127 @@
+@using Application.Features.Payments
+@using Application.Shared
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+@using Domain.Entities.Payments
+@model IPagedList<PaymentDto>
+
+@{
+    ViewBag.Title = "Payments";
+    var status = (PaymentStatus?)ViewBag.Status;
+    var search = (string?)ViewBag.Search;
+    var summary = (PaymentSummary)ViewBag.Summary;
+
+    string Money(long pesewas) => TextFormatter.FormatAsMoney(MoneyConverter.ToCedis(pesewas));
+}
+
+@section styles{
+    <link href="~/css/PagedList.css" rel="stylesheet" type="text/css"/>
+}
+
+@section header{
+    <div class="page-title-box">
+        <h4 class="page-title"><i class="fe-credit-card"></i> Payments</h4>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <p class="text-muted text-uppercase mb-1">Received</p>
+                <h3 class="mb-1">@Money(summary.SucceededPesewas)</h3>
+                <p class="text-muted mb-0">@summary.SucceededCount payment@(summary.SucceededCount == 1 ? "" : "s") kept</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <p class="text-muted text-uppercase mb-1">Refunded</p>
+                <h3 class="mb-1">@Money(summary.RefundedPesewas)</h3>
+                <p class="text-muted mb-0">@summary.RefundedCount payment@(summary.RefundedCount == 1 ? "" : "s") returned</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <ul class="nav nav-tabs nav-bordered mb-3">
+                    <li class="nav-item">
+                        <a asp-action="Index" asp-route-search="@search" class="nav-link @(status is null ? "active" : "")">All</a>
+                    </li>
+                    @foreach (var value in Enum.GetValues<PaymentStatus>())
+                    {
+                        <li class="nav-item">
+                            <a asp-action="Index" asp-route-status="@value" asp-route-search="@search" class="nav-link @(status == value ? "active" : "")">@value.GetDisplayName(doPascalSpacing: true)</a>
+                        </li>
+                    }
+                </ul>
+
+                <form asp-action="Index" method="get" class="form-inline mb-3">
+                    <input type="hidden" name="status" value="@status"/>
+                    <input type="text" name="search" value="@search" class="form-control mr-2 mb-2" placeholder="Order no., reference or phone" style="min-width: 260px;"/>
+                    <button type="submit" class="btn btn-primary waves-effect waves-light mb-2"><i class="fe-search"></i> Search</button>
+                    @if (!string.IsNullOrEmpty(search))
+                    {
+                        <a asp-action="Index" asp-route-status="@status" class="btn btn-light waves-effect ml-2 mb-2">Clear</a>
+                    }
+                </form>
+
+                @if (!Model.Any())
+                {
+                    <div class="text-center text-muted py-5">
+                        <i class="fe-credit-card h1 d-block mb-2"></i>
+                        <p class="mb-0">No payments here.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-centered mb-0">
+                            <thead class="thead-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Method</th>
+                                <th>Reference</th>
+                                <th class="text-right">Amount</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var payment in Model)
+                            {
+                                <tr>
+                                    <td>@payment.CreatedOn.ToString("MMM dd, yyyy HH:mm")</td>
+                                    <td><a asp-action="Details" asp-controller="Order" asp-route-id="@payment.OrderId" class="text-body font-weight-semibold">@payment.OrderOrderNumber</a></td>
+                                    <td>@payment.CustomerName</td>
+                                    <td>
+                                        @payment.Method.GetDisplayName(doPascalSpacing: true)
+                                        @if (payment.Network is { } network)
+                                        {
+                                            <small class="d-block text-muted">@network.GetDisplayName() · @payment.PayerPhone</small>
+                                        }
+                                    </td>
+                                    <td>@(payment.ProviderReference ?? "—")</td>
+                                    <td class="text-right">@Money(payment.AmountPesewas)</td>
+                                    <td>
+                                        <span class="badge @(payment.Status == PaymentStatus.Succeeded ? "badge-light-success" : "badge-light-danger")">@payment.Status.GetDisplayName(doPascalSpacing: true)</span>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-3">
+                        @Html.PagedListPager(Model, page => Url.Action("Index", new { page, status, search }))
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -11,9 +11,6 @@ public interface IOrderService : IGetAndDeleteService<Order, OrderDto>
 {
     Task<OrderDto> GetWithItemsAsync(int id, CancellationToken ct = default);
     Task<OrderDetails> GetDetailsAsync(int id, CancellationToken ct = default);
-    Task<IReadOnlyDictionary<OrderStatus, int>> CountByStatusAsync(CancellationToken ct = default);
-    Task<OrderDto> GetForCustomerAsync(int id, int customerId, CancellationToken ct = default);
-    Task<IReadOnlyList<OrderDto>> ListForCustomerAsync(int customerId, CancellationToken ct = default);
     Task ChangeStatusAsync(int id, OrderStatusTrigger trigger, CancellationToken ct = default);
 }
 
@@ -51,36 +48,6 @@ public sealed class OrderService(
 
         var orderDto = _mapper.Map<OrderDto>(order);
         return new OrderDetails(orderDto, staffTriggers, canRefund);
-    }
-
-    public async Task<IReadOnlyDictionary<OrderStatus, int>> CountByStatusAsync(CancellationToken ct = default)
-    {
-        var orders = _orderRepository.All();
-        var counts = await orders
-            .GroupBy(x => x.Status)
-            .Select(g => new { Status = g.Key, Count = g.Count() })
-            .ToListAsync(ct);
-
-        return counts.ToDictionary(x => x.Status, x => x.Count);
-    }
-
-    public async Task<OrderDto> GetForCustomerAsync(int id, int customerId, CancellationToken ct = default)
-    {
-        var order = await _orderRepository.GetAsync(id, false, q => q.Include(x => x.Items), ct);
-        if (order.CustomerId != customerId) throw new RecordNotFoundException($"Order with Id={id} not found");
-
-        return _mapper.Map<OrderDto>(order);
-    }
-
-    public async Task<IReadOnlyList<OrderDto>> ListForCustomerAsync(int customerId, CancellationToken ct = default)
-    {
-        var orders = await _orderRepository
-            .All(q => q
-                .Where(x => x.CustomerId == customerId)
-                .OrderByDescending(x => x.CreatedOn))
-            .ToListAsync(ct);
-
-        return _mapper.Map<List<OrderDto>>(orders);
     }
 
     public async Task ChangeStatusAsync(int id, OrderStatusTrigger trigger, CancellationToken ct = default)

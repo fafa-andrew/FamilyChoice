@@ -12,4 +12,8 @@ public class PaymentDto : OwnedBaseDto
     public long AmountPesewas { get; set; }
     public string? ProviderReference { get; set; }
     public PaymentStatus Status { get; set; }
+    public string? OrderOrderNumber { get; set; }
+    public string? CustomerFirstName { get; set; }
+    public string? CustomerLastName { get; set; }
+    public string CustomerName => $"{CustomerFirstName} {CustomerLastName}".Trim();
 }

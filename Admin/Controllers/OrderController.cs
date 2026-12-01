@@ -29,10 +29,19 @@ public class OrderController(
     public async Task<ActionResult> Index(OrderStatus? status, int? page, CancellationToken ct)
     {
         var result = await orderService.AllByPageAsync(
-            q => ApplyStatusFilter(q, status).Include(x => x.Customer),
+            q => (status is { } selected
+                    ? q.Where(x => x.Status == selected)
+                    : q.Where(x => OpenStatuses.Contains(x.Status)))
+                .Include(x => x.Customer),
             skip: page ?? 1);
 
-        var counts = await orderService.CountByStatusAsync(ct);
+        var counts = new Dictionary<OrderStatus, int>();
+        foreach (var value in Enum.GetValues<OrderStatus>())
+        {
+            var statusPage = await orderService.AllByPageAsync(q => q.Where(x => x.Status == value), take: 1);
+            counts[value] = statusPage.TotalCount;
+        }
+
         var openCount = OpenStatuses.Sum(counts.GetValueOrDefault);
 
         ViewBag.Status = status;
@@ -88,12 +97,5 @@ public class OrderController(
         }
 
         return RedirectToAction(nameof(Details), new { id });
-    }
-
-    private static IQueryable<Order> ApplyStatusFilter(IQueryable<Order> query, OrderStatus? status)
-    {
-        return status is { } value
-            ? query.Where(x => x.Status == value)
-            : query.Where(x => OpenStatuses.Contains(x.Status));
     }
 }

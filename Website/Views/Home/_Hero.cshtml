@@ -1,0 +1,31 @@
+<section id="top" class="bg-green text-white relative overflow-hidden">
+    <svg class="absolute inset-0 w-full h-full opacity-[.12] pointer-events-none" aria-hidden="true">
+        <defs>
+            <pattern id="doodle" width="220" height="220" patternUnits="userSpaceOnUse">
+                <g fill="none" stroke="#efeadf" stroke-width="2.5" stroke-linecap="round">
+                    <path d="M30 120c10-50 50-80 90-70-20 40-50 66-90 70zM30 120c30-24 56-44 88-66"/>
+                    <path d="M150 200c-6-34 14-60 44-62-4 30-20 52-44 62zM150 200c14-22 28-40 42-58"/>
+                    <circle cx="170" cy="50" r="16"/>
+                    <path d="M162 44l16 12M178 44l-16 12"/>
+                    <path d="M40 190c12-8 30-8 42 0"/>
+                </g>
+            </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#doodle)"/>
+    </svg>
+    <div class="relative max-w-[1240px] mx-auto px-4 py-10 md:py-16 grid md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-10 items-center">
+        <div>
+            <p class="inline-flex items-center gap-2 bg-white/15 rounded-full px-3 py-1 text-sm font-semibold mb-5">Premium quality, delivered across Accra</p>
+            <h1 class="font-head font-extrabold text-[clamp(34px,5vw,54px)] leading-[1.05] mb-4">Market-fresh groceries, delivered to your door</h1>
+            <p class="text-lg text-white/85 max-w-[34rem] mb-7">From kontomire to tilapia, fresh groceries and pantry staples, hand-picked and delivered to your door. Pay with MoMo or card when you order.</p>
+            <div class="flex flex-wrap gap-3">
+                <a asp-controller="Account" asp-action="SignUp" class="h-14 px-7 rounded-full bg-brown text-white font-bold text-lg grid place-items-center shadow-xl shadow-black/20 hover:brightness-110">Sign up</a>
+                <a href="#shop" class="h-14 px-7 rounded-full border-2 border-white/70 text-white font-bold text-lg grid place-items-center hover:bg-white/10">Browse groceries</a>
+            </div>
+        </div>
+        <div class="relative aspect-[5/4] w-full max-w-[560px] mx-auto">
+            <img src="~/images/hero-basket.svg" width="500" height="400" class="w-full h-full bob" alt="A woven basket overflowing with plantain, tomatoes, peppers and yam under a striped market awning"/>
+        </div>
+    </div>
+    <div class="kente h-3"></div>
+</section>

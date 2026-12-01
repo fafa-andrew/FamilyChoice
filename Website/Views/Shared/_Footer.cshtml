@@ -1,0 +1,39 @@
+@{
+    var homeUrl = Url.Action("Index", "Home");
+}
+
+<footer class="bg-deep text-white/80">
+    <div class="kente h-2"></div>
+    <div class="max-w-[1240px] mx-auto px-4 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
+        <div class="col-span-2 md:col-span-1">
+            <img src="~/images/logo-on-dark.png" alt="Family Choice Foods" class="h-24 w-auto"/>
+            <p class="mt-3">Premium quality for the everyday family table. Fresh groceries and Family Choice Essentials, delivered across Accra.</p>
+        </div>
+        <div>
+            <p class="font-bold text-white mb-2">Shop</p>
+            <ul class="space-y-1">
+                <li><a href="@homeUrl#shop">Fresh produce</a></li>
+                <li><a href="@homeUrl#shop">Fish &amp; meat</a></li>
+                <li><a href="@homeUrl#bundles">Dish packs</a></li>
+            </ul>
+        </div>
+        <div>
+            <p class="font-bold text-white mb-2">Delivery areas</p>
+            <ul class="space-y-1">
+                <li>East Legon &amp; Madina</li>
+                <li>Osu &amp; Cantonments</li>
+                <li>Spintex &amp; Airport</li>
+                <li>Achimota &amp; Dansoman</li>
+            </ul>
+        </div>
+        <div>
+            <p class="font-bold text-white mb-2">Company</p>
+            <ul class="space-y-1">
+                <li>About us</li>
+                <li>Work with us</li>
+                <li>Help &amp; FAQs</li>
+            </ul>
+        </div>
+    </div>
+    <p class="text-center text-xs text-white/60 pb-6">© @DateTime.UtcNow.Year Family Choice Foods. Made in Ghana.</p>
+</footer>

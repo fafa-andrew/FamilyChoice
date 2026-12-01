@@ -1,0 +1,28 @@
+@{
+    var homeUrl = Url.Action("Index", "Home");
+}
+
+<header class="sticky top-0 z-30 bg-bg/95 backdrop-blur border-b border-line">
+    <nav class="max-w-[1240px] mx-auto px-4 h-[72px] flex items-center gap-4">
+        <a href="@homeUrl" class="shrink-0 flex items-center" aria-label="Family Choice Foods home">
+            <img src="~/images/logo.png" alt="Family Choice Foods" class="h-[60px] w-auto logo-for-light"/>
+            <img src="~/images/logo-on-dark.png" alt="" class="h-[60px] w-auto logo-for-dark"/>
+        </a>
+        <div class="hidden md:flex gap-6 font-semibold text-mute ml-6">
+            <a href="@homeUrl#shop" class="hover:text-green">Shop</a>
+            <a href="@homeUrl#bundles" class="hover:text-green">Dish packs</a>
+            <a href="@homeUrl#range" class="hover:text-green">Our range</a>
+            <a href="@homeUrl#how" class="hover:text-green">How it works</a>
+        </div>
+        <div class="ml-auto flex items-center gap-2">
+            <a asp-controller="Account" asp-action="SignIn" class="h-11 px-3 sm:px-4 rounded-full font-bold hover:bg-soft flex items-center gap-2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+                <span class="hidden sm:inline">Sign in</span>
+            </a>
+        </div>
+        <a asp-controller="Cart" asp-action="Index" class="relative h-11 px-4 rounded-full bg-green text-white font-bold flex items-center gap-2 hover:brightness-110">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+            <span class="hidden sm:inline">Basket</span>
+        </a>
+    </nav>
+</header>

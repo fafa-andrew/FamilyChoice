@@ -142,7 +142,7 @@
                             @foreach (var payment in order.Payments)
                             {
                                 var method = payment.Network is { } network
-                                    ? $"{Name(payment.Method)} · {Name(network)} · {payment.PayerPhone}"
+                                    ? $"{Name(payment.Method)} · {network.GetDisplayName()} · {payment.PayerPhone}"
                                     : Name(payment.Method);
                                 <tr>
                                     <td>@method</td>

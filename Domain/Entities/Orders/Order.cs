@@ -28,6 +28,14 @@ public sealed class Order : OwnedBaseEntity
     public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
     public IReadOnlyCollection<Payment> Payments => _payments.AsReadOnly();
 
+    public static readonly IReadOnlyList<OrderStatus> OpenStatuses =
+    [
+        OrderStatus.InProgress,
+        OrderStatus.ReadyForDelivery,
+        OrderStatus.Delivered,
+        OrderStatus.RefundPending
+    ];
+    
     public static Order Create(
         string orderNumber,
         int customerId,

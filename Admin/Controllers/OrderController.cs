@@ -18,20 +18,12 @@ public class OrderController(
     IPaymentService paymentService)
     : BaseController(flashMessage, userProvider)
 {
-    private static readonly OrderStatus[] OpenStatuses =
-    [
-        OrderStatus.InProgress,
-        OrderStatus.ReadyForDelivery,
-        OrderStatus.Delivered,
-        OrderStatus.RefundPending
-    ];
-
     public async Task<ActionResult> Index(OrderStatus? status, int? page, CancellationToken ct)
     {
         var result = await orderService.AllByPageAsync(
             q => (status is { } selected
                     ? q.Where(x => x.Status == selected)
-                    : q.Where(x => OpenStatuses.Contains(x.Status)))
+                    : q.Where(x => Order.OpenStatuses.Contains(x.Status)))
                 .Include(x => x.Customer),
             skip: page ?? 1);
 
@@ -42,7 +34,7 @@ public class OrderController(
             counts[value] = statusPage.TotalCount;
         }
 
-        var openCount = OpenStatuses.Sum(counts.GetValueOrDefault);
+        var openCount = Order.OpenStatuses.Sum(counts.GetValueOrDefault);
 
         ViewBag.Status = status;
         ViewBag.Counts = counts;

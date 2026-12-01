@@ -18,7 +18,14 @@ public sealed class OrderStateMachine
 
     public bool CanFire(OrderStatusTrigger trigger) => _sm.CanFire(trigger);
 
-    public IReadOnlyList<OrderStatusTrigger> PermittedTriggers => _sm.PermittedTriggers.ToList();
+    public IReadOnlyList<OrderStatusTrigger> PermittedTriggers
+    {
+        get
+        {
+            var triggers = Enum.GetValues<OrderStatusTrigger>();
+            return triggers.Where(_sm.CanFire).ToList();
+        }
+    }
 
     public void Fire(OrderStatusTrigger trigger)
     {

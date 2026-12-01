@@ -21,9 +21,7 @@ public static class Guard
     public static string AgainstBadPhone(string value, string fieldName, string formatErrorMessage)
     {
         var validated = AgainstBadString(value, 20, fieldName, Regexes.PhoneRegex, formatErrorMessage);
-        var digits = new string(validated.Where(char.IsDigit).ToArray());
-
-        return digits.StartsWith('0') ? "233" + digits[1..] : digits;
+        return PhoneNumberNormalizer.Normalize(validated);
     }
 
     public static string AgainstBadJson(string value, string paramName, string errorMessage = "Invalid JSON.")

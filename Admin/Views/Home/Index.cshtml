@@ -1,9 +1,12 @@
+@using System.Text.Json
 @using Application.Shared
 @using Domain.Entities.Orders
 @model Application.Features.Dashboard.DashboardSummary
 
 @{
     ViewBag.Title = "Dashboard";
+    var chartLabels = Model.ReceivedPerDay.Select(x => x.Day.ToString("MMM dd")).ToList();
+    var chartAmounts = Model.ReceivedPerDay.Select(x => MoneyConverter.ToCedis(x.Pesewas)).ToList();
 
     string StatusBadge(OrderStatus value) => value switch
     {
@@ -14,6 +17,10 @@
         OrderStatus.RefundPending => "badge-light-danger",
         _ => "badge-light-secondary"
     };
+}
+
+@section styles{
+    <link href="~/libs/c3/c3.min.css" rel="stylesheet" type="text/css"/>
 }
 
 @section header{
@@ -98,6 +105,20 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
+                <h4 class="header-title mb-3">Money received, last 14 days</h4>
+                <div id="money-received-chart"
+                     data-height="260"
+                     data-labels="@JsonSerializer.Serialize(chartLabels)"
+                     data-amounts="@JsonSerializer.Serialize(chartAmounts)"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h4 class="header-title mb-0">Recent orders</h4>
                     <a asp-action="Index" asp-controller="Order" class="btn btn-sm btn-light waves-effect">All orders</a>
@@ -142,3 +163,9 @@
         </div>
     </div>
 </div>
+
+@section scripts{
+    <script src="~/libs/d3/d3.min.js"></script>
+    <script src="~/libs/c3/c3.min.js"></script>
+    <script src="~/js/pages/dashboard-chart.init.js"></script>
+}

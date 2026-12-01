@@ -1,8 +1,10 @@
 using Application.Abstractions.Data.Repositories;
+using Application.Abstractions.Identity;
 using Application.Features.Customers;
 using Application.Tests.Helpers;
 using AwesomeAssertions;
 using Domain.Entities.Customers;
+using Domain.Entities.Orders;
 using Moq;
 
 namespace Application.Tests.Features.Customers;
@@ -15,7 +17,12 @@ public class CustomerServiceTests
 
     public CustomerServiceTests()
     {
-        _sut = new CustomerService(_customerRepository.Object, _unitOfWork.Object, TestMapper.Create());
+        _sut = new CustomerService(
+            _customerRepository.Object,
+            new Mock<IBaseRepository<Order>>().Object,
+            new Mock<IIdentityService>().Object,
+            _unitOfWork.Object,
+            TestMapper.Create());
     }
 
     private static CustomerDto NewCustomerDto(int userId = 3) => new()

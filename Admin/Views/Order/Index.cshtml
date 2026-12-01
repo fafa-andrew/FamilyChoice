@@ -78,7 +78,7 @@
                                     <td><a asp-action="Details" asp-route-id="@order.Id" class="text-body font-weight-semibold">@order.OrderNumber</a></td>
                                     <td>@order.CustomerName</td>
                                     <td>@order.PhoneNumber</td>
-                                    <td>@TextFormatter.FormatAsMoney(order.TotalPesewas / 100m)</td>
+                                    <td>@MoneyFormatter.Format(order.TotalPesewas)</td>
                                     <td><span class="badge @StatusBadge(order.Status)">@order.Status.GetDisplayName(doPascalSpacing: true)</span></td>
                                     <td>@order.CreatedOn.ToString("MMM dd, yyyy HH:mm")</td>
                                     <td class="text-right">

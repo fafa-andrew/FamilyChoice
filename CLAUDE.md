@@ -1,0 +1,24 @@
+# Project
+Family Choice: online grocery ordering for customers in Ghana. Customers place and pay for orders online; packing, delivery and anything unusual is handled offline by the team. ASP.NET Core 9 MVC, EF Core on PostgreSQL (snake_case naming), Identity with int keys, Stateless for status changes. Solution: FamilyChoice.sln
+
+Rules (workflow, layering, queries, code style, tests) are in ../CLAUDE.md. This file only holds facts about Family Choice.
+
+Hosts:
+- Admin: staff back office (Orders, Products, Payments, Customers). https://localhost:7067 (http 5120). Built on the Oxigin admin template; roles `root, sysadmin`.
+- Website: the customer storefront (not built yet). https://localhost:7163 (http 5231).
+
+## Commands (only when asked)
+- Build: dotnet build FamilyChoice.sln
+- Test: dotnet test FamilyChoice.sln --no-build (after building)
+- Migrations: dotnet ef migrations add <Name> --project Infrastructure --startup-project Admin --output-dir Data/Migrations
+- Run Admin: dotnet watch run --project Admin --launch-profile https
+- Local Postgres runs in Docker (container `postgres`, database `familychoice`)
+
+## Domain rules Claude can't infer
+- Money is stored as whole pesewas in `long` (`…Pesewas` properties). Staff type prices in cedis; convert with `MoneyConverter`, display with `MoneyFormatter`
+- Phone numbers are Ghana numbers stored as 233XXXXXXXXX; `PhoneNumberNormalizer` owns the 0 → 233 rule
+- Pay first: the customer pays at the gateway, then `CheckoutService.CompleteAsync` creates the order (starting InProgress) and a Succeeded payment together. There is no unpaid order and no cash on delivery
+- Status changes go only through the Stateless state machines (`OrderStateMachine`, `PaymentStateMachine`); `SetStatus` is internal. Refund is fired only by `PaymentService.MarkRefundedAsync`, never by staff through `OrderService.ChangeStatusAsync`
+- "Open" orders are `Order.OpenStatuses` (InProgress, ReadyForDelivery, Delivered, RefundPending). Refunded orders don't count towards a customer's spend
+- An order line is a frozen copy (name, unit, pack size, price). `ProductVariant.PackSize` is the size of one pack; `LineItem.Quantity` is how many packs. Notes belong to the whole cart/order, not to lines
+- Variants that have been sold are marked unavailable, never deleted

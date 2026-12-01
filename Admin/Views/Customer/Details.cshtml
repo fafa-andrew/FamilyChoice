@@ -1,0 +1,119 @@
+@using Application.Shared
+@using Domain.Entities.Orders
+@model Application.Features.Customers.CustomerDetails
+
+@{
+    var customer = Model.Customer;
+    ViewBag.Title = customer.FullName;
+
+    string StatusBadge(OrderStatus value) => value switch
+    {
+        OrderStatus.InProgress => "badge-light-info",
+        OrderStatus.ReadyForDelivery => "badge-light-primary",
+        OrderStatus.Delivered => "badge-light-warning",
+        OrderStatus.Completed => "badge-light-success",
+        OrderStatus.RefundPending => "badge-light-danger",
+        _ => "badge-light-secondary"
+    };
+}
+
+@section header{
+    <div class="page-title-box">
+        <div class="page-title-right">
+            <a asp-action="Index" class="btn btn-light waves-effect"><i class="fe-arrow-left"></i> Go Back</a>
+        </div>
+        <h4 class="page-title"><i class="fe-user"></i> @customer.FullName</h4>
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="header-title mb-3">Contact</h4>
+                <p class="text-muted text-uppercase mb-1">Phone</p>
+                <p>
+                    @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                    {
+                        <a href="tel:+@Model.PhoneNumber">@Model.PhoneNumber</a>
+                    }
+                    else
+                    {
+                        <span>—</span>
+                    }
+                </p>
+                <p class="text-muted text-uppercase mb-1">Email</p>
+                <p>@(Model.Email ?? "—")</p>
+                <p class="text-muted text-uppercase mb-1">Joined</p>
+                <p class="mb-0">@customer.CreatedOn.ToString("MMM dd, yyyy")</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h4 class="header-title mb-3">Delivery address</h4>
+                <p class="text-muted text-uppercase mb-1">Location</p>
+                <p>@customer.Location</p>
+                <p class="text-muted text-uppercase mb-1">Landmark</p>
+                <p class="mb-0">@(customer.Landmark ?? "—")</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <p class="text-muted text-uppercase mb-1">Orders</p>
+                        <h3 class="mb-0">@Model.OrderCount</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <p class="text-muted text-uppercase mb-1">Spent</p>
+                        <h3 class="mb-0">@MoneyFormatter.Format(Model.SpentPesewas)</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h4 class="header-title mb-3">Orders</h4>
+                @if (Model.OrderCount == 0)
+                {
+                    <p class="text-muted mb-0">No orders yet.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-centered mb-0">
+                            <thead class="thead-light">
+                            <tr>
+                                <th>Order</th>
+                                <th>Placed</th>
+                                <th class="text-right">Total</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var order in Model.Orders)
+                            {
+                                <tr>
+                                    <td><a asp-action="Details" asp-controller="Order" asp-route-id="@order.Id" class="text-body font-weight-semibold">@order.OrderNumber</a></td>
+                                    <td>@order.CreatedOn.ToString("MMM dd, yyyy HH:mm")</td>
+                                    <td class="text-right">@MoneyFormatter.Format(order.TotalPesewas)</td>
+                                    <td><span class="badge @StatusBadge(order.Status)">@order.Status.GetDisplayName(doPascalSpacing: true)</span></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

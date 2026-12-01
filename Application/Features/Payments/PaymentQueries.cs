@@ -25,7 +25,7 @@ public static class PaymentQueries
         var phoneTerm = PhoneNumberNormalizer.NormalizeFragment(term);
 
         return query.Where(x =>
-            x.Order.OrderNumber.ToLower().Contains(lowerTerm) ||
+            x.Order.OrderNumber.Contains(lowerTerm, StringComparison.CurrentCultureIgnoreCase) ||
             (x.ProviderReference != null && x.ProviderReference.ToLower().Contains(lowerTerm)) ||
             (x.PayerPhone != null && phoneTerm != null && x.PayerPhone.Contains(phoneTerm)));
     }

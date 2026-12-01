@@ -64,12 +64,6 @@
                             <tbody>
                             @foreach (var product in Model)
                             {
-                                var prices = product.Variants.Select(x => x.PricePesewas).ToList();
-                                var priceRange = prices.Count == 0
-                                    ? "—"
-                                    : prices.Min() == prices.Max()
-                                        ? TextFormatter.FormatAsMoney(MoneyConverter.ToCedis(prices.Min()))
-                                        : $"{TextFormatter.FormatAsMoney(MoneyConverter.ToCedis(prices.Min()))} – {TextFormatter.FormatAsMoney(MoneyConverter.ToCedis(prices.Max()))}";
                                 <tr>
                                     <td>
                                         <a asp-action="Details" asp-route-id="@product.Id" class="text-body font-weight-semibold">@product.Name</a>
@@ -80,7 +74,20 @@
                                     </td>
                                     <td>@product.Category.GetDisplayName(doPascalSpacing: true)</td>
                                     <td>@product.Variants.Count</td>
-                                    <td>@priceRange</td>
+                                    <td>
+                                        @if (product is {LowestPricePesewas: { } lowest, HighestPricePesewas: { } highest})
+                                        {
+                                            @MoneyFormatter.Format(lowest)
+                                            @if (highest != lowest)
+                                            {
+                                                <span> – @MoneyFormatter.Format(highest)</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>—</span>
+                                        }
+                                    </td>
                                     <td>
                                         @if (product.IsActive)
                                         {

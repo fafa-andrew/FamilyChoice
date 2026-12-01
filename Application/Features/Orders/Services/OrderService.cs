@@ -2,6 +2,7 @@ using Application.Abstractions.Data;
 using Application.Abstractions.Data.Repositories;
 using Domain.DI;
 using Domain.Entities.Orders;
+using Domain.Entities.Payments;
 using MapsterMapper;
 
 namespace Application.Features.Orders;
@@ -40,10 +41,14 @@ public sealed class OrderService(
             .Where(x => x != OrderStatusTrigger.Refund)
             .OrderBy(x => x)
             .ToList();
+       
         var canRefund = permittedTriggers.Contains(OrderStatusTrigger.Refund);
+        var refundablePaymentIds = canRefund
+            ? order.Payments.Where(x => x.Status == PaymentStatus.Succeeded).Select(x => x.Id).ToHashSet()
+            : [];
 
         var orderDto = _mapper.Map<OrderDto>(order);
-        return new OrderDetails(orderDto, staffTriggers, canRefund);
+        return new OrderDetails(orderDto, staffTriggers, refundablePaymentIds);
     }
 
     public async Task ChangeStatusAsync(int id, OrderStatusTrigger trigger, CancellationToken ct = default)

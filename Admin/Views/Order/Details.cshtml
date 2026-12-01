@@ -8,7 +8,6 @@
     ViewBag.Title = $"Order {order.OrderNumber}";
 
     string Name(Enum value) => value.GetDisplayName(doPascalSpacing: true);
-    string Money(long pesewas) => TextFormatter.FormatAsMoney(pesewas / 100m);
 
     (string Label, string Icon, string Color, string Message) TriggerButton(OrderStatusTrigger trigger) => trigger switch
     {
@@ -94,23 +93,23 @@
                                 <td>@item.ProductName</td>
                                 <td>@item.PackSize @Name(item.Unit)</td>
                                 <td class="text-right">@item.Quantity</td>
-                                <td class="text-right">@Money(item.UnitPricePesewas)</td>
-                                <td class="text-right">@Money(item.TotalPesewas)</td>
+                                <td class="text-right">@MoneyFormatter.Format(item.UnitPricePesewas)</td>
+                                <td class="text-right">@MoneyFormatter.Format(item.TotalPesewas)</td>
                             </tr>
                         }
                         </tbody>
                         <tfoot>
                         <tr>
                             <td colspan="4" class="text-right text-muted">Subtotal</td>
-                            <td class="text-right">@Money(order.SubtotalPesewas)</td>
+                            <td class="text-right">@MoneyFormatter.Format(order.SubtotalPesewas)</td>
                         </tr>
                         <tr>
                             <td colspan="4" class="text-right text-muted">Delivery</td>
-                            <td class="text-right">@Money(order.DeliveryFeePesewas)</td>
+                            <td class="text-right">@MoneyFormatter.Format(order.DeliveryFeePesewas)</td>
                         </tr>
                         <tr>
                             <td colspan="4" class="text-right font-weight-bold">Total</td>
-                            <td class="text-right font-weight-bold">@Money(order.TotalPesewas)</td>
+                            <td class="text-right font-weight-bold">@MoneyFormatter.Format(order.TotalPesewas)</td>
                         </tr>
                         </tfoot>
                     </table>
@@ -147,10 +146,10 @@
                                 <tr>
                                     <td>@method</td>
                                     <td>@(payment.ProviderReference ?? "—")</td>
-                                    <td class="text-right">@Money(payment.AmountPesewas)</td>
+                                    <td class="text-right">@MoneyFormatter.Format(payment.AmountPesewas)</td>
                                     <td>@Name(payment.Status)</td>
                                     <td class="text-right">
-                                        @if (Model.CanRefund && payment.Status == PaymentStatus.Succeeded)
+                                        @if (Model.RefundablePaymentIds.Contains(payment.Id))
                                         {
                                             <a href="#"
                                                class="btn btn-sm btn-outline-danger waves-effect action"

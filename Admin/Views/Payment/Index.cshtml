@@ -10,8 +10,6 @@
     var status = (PaymentStatus?)ViewBag.Status;
     var search = (string?)ViewBag.Search;
     var summary = (PaymentSummary)ViewBag.Summary;
-
-    string Money(long pesewas) => TextFormatter.FormatAsMoney(MoneyConverter.ToCedis(pesewas));
 }
 
 @section styles{
@@ -29,7 +27,7 @@
         <div class="card">
             <div class="card-body">
                 <p class="text-muted text-uppercase mb-1">Received</p>
-                <h3 class="mb-1">@Money(summary.SucceededPesewas)</h3>
+                <h3 class="mb-1">@MoneyFormatter.Format(summary.SucceededPesewas)</h3>
                 <p class="text-muted mb-0">@summary.SucceededCount payment@(summary.SucceededCount == 1 ? "" : "s") kept</p>
             </div>
         </div>
@@ -38,7 +36,7 @@
         <div class="card">
             <div class="card-body">
                 <p class="text-muted text-uppercase mb-1">Refunded</p>
-                <h3 class="mb-1">@Money(summary.RefundedPesewas)</h3>
+                <h3 class="mb-1">@MoneyFormatter.Format(summary.RefundedPesewas)</h3>
                 <p class="text-muted mb-0">@summary.RefundedCount payment@(summary.RefundedCount == 1 ? "" : "s") returned</p>
             </div>
         </div>
@@ -108,7 +106,7 @@
                                         }
                                     </td>
                                     <td>@(payment.ProviderReference ?? "—")</td>
-                                    <td class="text-right">@Money(payment.AmountPesewas)</td>
+                                    <td class="text-right">@MoneyFormatter.Format(payment.AmountPesewas)</td>
                                     <td>
                                         <span class="badge @(payment.Status == PaymentStatus.Succeeded ? "badge-light-success" : "badge-light-danger")">@payment.Status.GetDisplayName(doPascalSpacing: true)</span>
                                     </td>

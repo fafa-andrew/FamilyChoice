@@ -1,0 +1,111 @@
+@using Application.Shared
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+@using Domain.Entities.Products
+@model IPagedList<Application.Features.Products.ProductDto>
+
+@{
+    ViewBag.Title = "Products";
+    var category = (Category?)ViewBag.Category;
+    var search = (string?)ViewBag.Search;
+}
+
+@section styles{
+    <link href="~/css/PagedList.css" rel="stylesheet" type="text/css"/>
+}
+
+@section header{
+    <div class="page-title-box">
+        <div class="page-title-right">
+            <a asp-action="Create" class="btn btn-success waves-effect waves-light">
+                <i class="fe-plus-square"></i> New Product
+            </a>
+        </div>
+        <h4 class="page-title"><i class="fe-package"></i> Products</h4>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Index" method="get" class="form-inline mb-3">
+                    <input type="text" name="search" value="@search" class="form-control mr-2 mb-2" placeholder="Search by name"/>
+                    <select name="category" class="form-control mr-2 mb-2" asp-items="@((List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.CategoryList)">
+                    </select>
+                    <button type="submit" class="btn btn-primary waves-effect waves-light mb-2"><i class="fe-search"></i> Filter</button>
+                    @if (category is not null || !string.IsNullOrEmpty(search))
+                    {
+                        <a asp-action="Index" class="btn btn-light waves-effect ml-2 mb-2">Clear</a>
+                    }
+                </form>
+
+                @if (!Model.Any())
+                {
+                    <div class="text-center text-muted py-5">
+                        <i class="fe-package h1 d-block mb-2"></i>
+                        <p class="mb-0">No products here.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-centered mb-0">
+                            <thead class="thead-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Sizes</th>
+                                <th>Price range</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var product in Model)
+                            {
+                                var prices = product.Variants.Select(x => x.PricePesewas).ToList();
+                                var priceRange = prices.Count == 0
+                                    ? "—"
+                                    : prices.Min() == prices.Max()
+                                        ? TextFormatter.FormatAsMoney(MoneyConverter.ToCedis(prices.Min()))
+                                        : $"{TextFormatter.FormatAsMoney(MoneyConverter.ToCedis(prices.Min()))} – {TextFormatter.FormatAsMoney(MoneyConverter.ToCedis(prices.Max()))}";
+                                <tr>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@product.Id" class="text-body font-weight-semibold">@product.Name</a>
+                                        @if (product.LocalName is not null)
+                                        {
+                                            <small class="d-block text-muted">@product.LocalName</small>
+                                        }
+                                    </td>
+                                    <td>@product.Category.GetDisplayName(doPascalSpacing: true)</td>
+                                    <td>@product.Variants.Count</td>
+                                    <td>@priceRange</td>
+                                    <td>
+                                        @if (product.IsActive)
+                                        {
+                                            <span class="badge badge-light-success">On sale</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-light-secondary">Hidden</span>
+                                        }
+                                    </td>
+                                    <td class="text-right">
+                                        <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-sm btn-light waves-effect">
+                                            <i class="fe-eye"></i> Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-3">
+                        @Html.PagedListPager(Model, page => Url.Action("Index", new { page, category, search }))
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

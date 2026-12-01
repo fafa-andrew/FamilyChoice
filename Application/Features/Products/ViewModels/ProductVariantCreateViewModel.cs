@@ -23,7 +23,7 @@ public sealed class ProductVariantCreateViewModel
     [Range(1, long.MaxValue, ErrorMessage = "Pack size must be at least 1")]
     public long PackSize { get; set; } = 1;
 
-    [Display(Name = "Price (pesewas)")]
-    [Range(1, long.MaxValue, ErrorMessage = "Price must be more than 0")]
-    public long PricePesewas { get; set; }
+    [Display(Name = "Price (GHS)")]
+    [Range(typeof(decimal), "0.01", "1000000", ErrorMessage = "Price must be between GHS 0.01 and GHS 1,000,000")]
+    public decimal Price { get; set; }
 }

@@ -33,7 +33,7 @@ public class OrderController(
             skip: page ?? 1);
 
         var counts = await orderService.CountByStatusAsync(ct);
-        var openCount = OpenStatuses.Sum(x => counts.GetValueOrDefault(x));
+        var openCount = OpenStatuses.Sum(counts.GetValueOrDefault);
 
         ViewBag.Status = status;
         ViewBag.Counts = counts;

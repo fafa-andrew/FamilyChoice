@@ -1,0 +1,171 @@
+@using Application.Features.Products
+@using Application.Shared
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model ProductDto
+
+@{
+    ViewBag.Title = Model.Name;
+    var newVariant = (ProductVariantCreateViewModel)ViewBag.NewVariant;
+    var unitList = (List<SelectListItem>)ViewBag.UnitList;
+
+    string Name(Enum value) => value.GetDisplayName(doPascalSpacing: true);
+}
+
+@section header{
+    <div class="page-title-box">
+        <div class="page-title-right">
+            <a asp-action="Index" class="btn btn-light waves-effect"><i class="fe-arrow-left"></i> Go Back</a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary waves-effect ml-1"><i class="fe-edit"></i> Edit</a>
+            @if (Model.IsActive)
+            {
+                <a href="#"
+                   class="btn btn-outline-warning waves-effect waves-light action ml-1"
+                   data-toggle="modal"
+                   data-target="#confirm-modal"
+                   data-confirm-icon="fe-eye-off"
+                   data-confirm-header-color="bg-warning"
+                   data-confirm-message="Hide this product from customers? It can't be added to carts until it's put back on sale."
+                   data-confirm-form="deactivate-form">
+                    <i class="fe-eye-off"></i> Hide
+                </a>
+            }
+            else
+            {
+                <a href="#"
+                   class="btn btn-outline-success waves-effect waves-light action ml-1"
+                   data-toggle="modal"
+                   data-target="#confirm-modal"
+                   data-confirm-icon="fe-eye"
+                   data-confirm-header-color="bg-success"
+                   data-confirm-message="Put this product on sale? Customers will be able to order its available sizes."
+                   data-confirm-form="activate-form">
+                    <i class="fe-eye"></i> Put on sale
+                </a>
+            }
+        </div>
+        <h4 class="page-title"><i class="fe-package"></i> @Model.Name</h4>
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="header-title mb-3">Product</h4>
+                <p class="text-muted text-uppercase mb-1">Local name</p>
+                <p>@(Model.LocalName ?? "—")</p>
+                <p class="text-muted text-uppercase mb-1">Category</p>
+                <p>@Name(Model.Category)</p>
+                <p class="text-muted text-uppercase mb-1">Status</p>
+                <p class="mb-0">@(Model.IsActive ? "On sale" : "Hidden from customers")</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h4 class="header-title mb-3">Add a size</h4>
+                <form asp-action="AddVariant" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-group">
+                        <label asp-for="@newVariant.Sku"></label>
+                        <input asp-for="@newVariant.Sku" name="Sku" class="form-control" placeholder="e.g. RICE-5KG"/>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label asp-for="@newVariant.PackSize"></label>
+                            <input asp-for="@newVariant.PackSize" name="PackSize" class="form-control" min="1"/>
+                        </div>
+                        <div class="form-group col-6">
+                            <label asp-for="@newVariant.Unit"></label>
+                            <select asp-for="@newVariant.Unit" name="Unit" class="form-control" asp-items="unitList"></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="@newVariant.Price"></label>
+                        <input asp-for="@newVariant.Price" name="Price" class="form-control" type="number" step="0.01" min="0.01" value="" placeholder="e.g. 120.00"/>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block waves-effect waves-light"><i class="fe-plus mr-1"></i> Add Size</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="header-title mb-3">Sizes and prices</h4>
+                @if (Model.Variants.Count == 0)
+                {
+                    <p class="text-muted mb-0">No sizes yet. Customers can't order this product until it has at least one.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-centered mb-0">
+                            <thead class="thead-light">
+                            <tr>
+                                <th>SKU</th>
+                                <th>Size</th>
+                                <th style="width: 220px;">Price (GHS)</th>
+                                <th>Availability</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var variant in Model.Variants.OrderBy(x => x.Unit).ThenBy(x => x.PackSize))
+                            {
+                                <tr>
+                                    <td>@variant.Sku</td>
+                                    <td>@variant.PackSize @Name(variant.Unit)</td>
+                                    <td>
+                                        <form asp-action="UpdatePrice" asp-route-id="@Model.Id" method="post" class="form-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="Sku" value="@variant.Sku"/>
+                                            <input type="number" name="Price" step="0.01" min="0.01"
+                                                   value="@MoneyConverter.ToCedis(variant.PricePesewas).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                                   class="form-control form-control-sm mr-1" style="width: 110px;"/>
+                                            <button type="submit" class="btn btn-sm btn-outline-primary waves-effect"><i class="fe-save"></i></button>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        @if (variant.IsAvailable)
+                                        {
+                                            <span class="badge badge-light-success">Available</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-light-secondary">Unavailable</span>
+                                        }
+                                    </td>
+                                    <td class="text-right">
+                                        <form asp-action="@(variant.IsAvailable ? "MarkUnavailable" : "MarkAvailable")" asp-route-id="@Model.Id" asp-route-sku="@variant.Sku" method="post">
+                                            @Html.AntiForgeryToken()
+                                            @if (variant.IsAvailable)
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-light waves-effect"><i class="fe-slash"></i> Mark unavailable</button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-light waves-effect"><i class="fe-check"></i> Mark available</button>
+                                            }
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="activate-form" asp-action="Activate" asp-route-id="@Model.Id" method="post"></form>
+<form id="deactivate-form" asp-action="Deactivate" asp-route-id="@Model.Id" method="post"></form>
+
+<partial name="_ConfirmModal"/>
+
+@section scripts{
+    <script src="~/js/confirm-modal.js"></script>
+}

@@ -1,0 +1,44 @@
+@model Application.Features.Products.ProductCreateOrUpdateViewModel
+
+@{
+    ViewBag.Title = "Edit product";
+}
+
+@section header{
+    <div class="page-title-box">
+        <div class="page-title-right">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-light waves-effect">
+                <i class="fe-arrow-left"></i> Go Back
+            </a>
+        </div>
+        <h4 class="page-title"><i class="fe-edit"></i> Edit Product</h4>
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="header-title">Product details</h4>
+                <p class="sub-header">Change the name, local name or category. Sizes and prices are managed on the product page.</p>
+
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post" role="form">
+                    @Html.AntiForgeryToken()
+
+                    <partial name="_CreateOrEdit" model="Model"/>
+
+                    <div class="d-flex justify-content-end border-top pt-3 mt-3">
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-light waves-effect mr-2">Cancel</a>
+                        <button type="submit" class="btn btn-success waves-effect waves-light">
+                            <i class="fe-check"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

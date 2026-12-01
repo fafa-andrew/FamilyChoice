@@ -5,6 +5,9 @@ namespace Application.Features.Products;
 
 public static class ProductQueries
 {
+    public static IQueryable<Product> WhereAvailableForPurchase(this IQueryable<Product> query) =>
+        query.Where(x => x.IsActive && x.Variants.Any(v => v.IsAvailable));
+
     public static IQueryable<Product> IncludeVariants(this IQueryable<Product> query) =>
         query.Include(x => x.Variants);
 

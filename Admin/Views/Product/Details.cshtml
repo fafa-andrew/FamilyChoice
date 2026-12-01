@@ -23,7 +23,7 @@
                    data-target="#confirm-modal"
                    data-confirm-icon="fe-eye-off"
                    data-confirm-header-color="bg-warning"
-                   data-confirm-message="Hide this product from customers? It can't be added to carts until it's put back on sale."
+                   data-confirm-message="Hide this product from customers? It can't be added to carts until it's activated again."
                    data-confirm-form="deactivate-form">
                     <i class="fe-eye-off"></i> Hide
                 </a>
@@ -36,9 +36,9 @@
                    data-target="#confirm-modal"
                    data-confirm-icon="fe-eye"
                    data-confirm-header-color="bg-success"
-                   data-confirm-message="Put this product on sale? Customers will be able to order its available sizes."
+                   data-confirm-message="Activate this product? Customers will be able to order its available sizes."
                    data-confirm-form="activate-form">
-                    <i class="fe-eye"></i> Put on sale
+                    <i class="fe-eye"></i> Activate product
                 </a>
             }
         </div>
@@ -56,7 +56,7 @@
                 <p class="text-muted text-uppercase mb-1">Category</p>
                 <p>@Name(Model.Category)</p>
                 <p class="text-muted text-uppercase mb-1">Status</p>
-                <p class="mb-0">@(Model.IsActive ? "On sale" : "Hidden from customers")</p>
+                <p class="mb-0">@(Model.IsActive ? "Active" : "Hidden from customers")</p>
             </div>
         </div>
 

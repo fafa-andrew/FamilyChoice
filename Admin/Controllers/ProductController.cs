@@ -135,7 +135,7 @@ public class ProductController(
     [ValidateAntiForgeryToken]
     public async Task<ActionResult> Activate(int id, CancellationToken ct)
     {
-        return await RunAsync(id, () => productService.ActivateAsync(id, ct), "Product is now on sale.");
+        return await RunAsync(id, () => productService.ActivateAsync(id, ct), "Product is now active.");
     }
 
     [HttpPost]

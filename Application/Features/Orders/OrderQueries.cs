@@ -26,6 +26,18 @@ public static class OrderQueries
     public static IQueryable<Order> ApplyStatusFilter(this IQueryable<Order> query, OrderStatus? status) =>
         status is { } value ? query.WhereStatus(value) : query.WhereOpen();
 
+    public static async Task<IReadOnlyDictionary<OrderStatus, int>> CountByStatusAsync(
+        this IQueryable<Order> query,
+        CancellationToken ct = default)
+    {
+        var counts = await query
+            .GroupBy(x => x.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+
+        return counts.ToDictionary(x => x.Status, x => x.Count);
+    }
+
     public static IQueryable<Order> IncludeCustomer(this IQueryable<Order> query) =>
         query.Include(x => x.Customer);
 

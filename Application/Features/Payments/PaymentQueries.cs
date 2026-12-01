@@ -14,9 +14,18 @@ public static class PaymentQueries
             .IncludeOrder()
             .Include(x => x.Customer);
 
+    public static IQueryable<Payment> WhereStatus(this IQueryable<Payment> query, PaymentStatus status) =>
+        query.Where(x => x.Status == status);
+
+    public static IQueryable<Payment> WhereSucceeded(this IQueryable<Payment> query) =>
+        query.WhereStatus(PaymentStatus.Succeeded);
+
+    public static IQueryable<Payment> WherePaidSince(this IQueryable<Payment> query, DateTime since) =>
+        query.Where(x => x.CreatedOn >= since);
+
     public static IQueryable<Payment> ApplyFilter(this IQueryable<Payment> query, PaymentStatus? status, string? search)
     {
-        if (status is { } value) query = query.Where(x => x.Status == value);
+        if (status is { } value) query = query.WhereStatus(value);
 
         var term = search?.Trim();
         if (string.IsNullOrEmpty(term)) return query;

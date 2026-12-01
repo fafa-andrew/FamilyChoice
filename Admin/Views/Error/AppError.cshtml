@@ -1,0 +1,57 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Family Choice - Application Error</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <partial name="_Favicons"/>
+
+    <link href="~/css/bootstrap.min.css" rel="stylesheet" type="text/css" id="bootstrap-stylesheet" />
+    <link href="~/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/app.min.css" rel="stylesheet" type="text/css" id="app-stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" type="text/css" />
+</head>
+
+    <body class="authentication-bg">
+        <div class="my-5 pt-5">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-md-8 col-lg-6 col-xl-5">
+
+                        <div class="text-center mb-4">
+                            <a asp-action="Index" asp-controller="Home" class="text-dark">
+                                <h3 class="font-weight-bold">Family Choice</h3>
+                            </a>
+                        </div>
+
+                        <div class="card shadow">
+                            <div class="card-body p-4 text-center">
+                                <div class="avatar-lg mx-auto mb-3">
+                                    <span class="avatar-title rounded-circle bg-soft-danger text-danger">
+                                        <i class="fe-alert-octagon h1 m-0"></i>
+                                    </span>
+                                </div>
+                                <h4 class="text-uppercase mt-0">An error occurred</h4>
+                                <p class="text-muted mb-4">Our engineers have been notified and are working hard to fix this.</p>
+                                <div>
+                                    <a asp-action="Index" asp-controller="Home" class="btn btn-primary waves-effect waves-light">
+                                        <i class="fe-home"></i> Return Home
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="~/js/vendor.min.js"></script>
+        <script src="~/libs/bootstrap-select/bootstrap-select.min.js"></script>
+        <script src="~/js/app.min.js"></script>
+    </body>
+</html>

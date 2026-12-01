@@ -1,0 +1,36 @@
+@model Shared.Models.LoginViewModel
+@{ 
+    ViewBag.Title = "Log in";
+    Layout = "~/Views/Account/_AccountPartial.cshtml"; 
+}
+
+<!-- Register Area-->
+<h6>Welcome, please login to continue.</h6>
+<!-- Form-->
+<flash dismissable="true" bootstrap-version="4"></flash>
+<div class="register-form">
+    <form asp-action="login" asp-controller="Account" method="post" class="form-horizontal" role="f">
+        @Html.AntiForgeryToken()
+        <div class="form-group">
+            <i class="lni-user"></i>
+            <input asp-for="Email" class="form-control" placeholder="Username" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <i class="lni-lock"></i>
+            <input class="form-control" asp-for="Password" placeholder="Password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+        <div class="form-group">
+            <div class="custom-control custom-checkbox mb-3 mr-sm-2">
+                <input class="custom-control-input" id="rememberMe" asp-for="RememberMe" type="checkbox" />
+                <label class="custom-control-label" for="rememberMe">Keep me logged in</label>
+            </div>
+        </div>
+        <input class="btn apland-btn w-100" type="submit" id="login" value="Sign In" />
+    </form>
+</div>
+
+@section RightSideContent{
+    <div class="register-side-content bg-img" style="background-image: url(@Url.Content("~/website/img/bg-img/login-photo.jpg"));"></div>
+}

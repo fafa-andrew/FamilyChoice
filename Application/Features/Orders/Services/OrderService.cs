@@ -10,6 +10,8 @@ namespace Application.Features.Orders;
 public interface IOrderService : IGetAndDeleteService<Order, OrderDto>
 {
     Task<OrderDto> GetWithItemsAsync(int id, CancellationToken ct = default);
+    Task<OrderDetails> GetDetailsAsync(int id, CancellationToken ct = default);
+    Task<IReadOnlyDictionary<OrderStatus, int>> CountByStatusAsync(CancellationToken ct = default);
     Task<OrderDto> GetForCustomerAsync(int id, int customerId, CancellationToken ct = default);
     Task<IReadOnlyList<OrderDto>> ListForCustomerAsync(int customerId, CancellationToken ct = default);
     Task ChangeStatusAsync(int id, OrderStatusTrigger trigger, CancellationToken ct = default);
@@ -30,6 +32,36 @@ public sealed class OrderService(
     {
         var order = await _orderRepository.GetAsync(id, false, q => q.Include(x => x.Items), ct);
         return _mapper.Map<OrderDto>(order);
+    }
+
+    public async Task<OrderDetails> GetDetailsAsync(int id, CancellationToken ct = default)
+    {
+        var order = await _orderRepository.GetAsync(id, false, q => q
+            .Include(x => x.Customer)
+            .Include(x => x.Items)
+            .Include(x => x.Payments), ct);
+
+        var stateMachine = new OrderStateMachine(order);
+        var permittedTriggers = stateMachine.PermittedTriggers;
+        var staffTriggers = permittedTriggers
+            .Where(x => x != OrderStatusTrigger.Refund)
+            .OrderBy(x => x)
+            .ToList();
+        var canRefund = permittedTriggers.Contains(OrderStatusTrigger.Refund);
+
+        var orderDto = _mapper.Map<OrderDto>(order);
+        return new OrderDetails(orderDto, staffTriggers, canRefund);
+    }
+
+    public async Task<IReadOnlyDictionary<OrderStatus, int>> CountByStatusAsync(CancellationToken ct = default)
+    {
+        var orders = _orderRepository.All();
+        var counts = await orders
+            .GroupBy(x => x.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+
+        return counts.ToDictionary(x => x.Status, x => x.Count);
     }
 
     public async Task<OrderDto> GetForCustomerAsync(int id, int customerId, CancellationToken ct = default)

@@ -1,0 +1,87 @@
+@using Application.Shared
+@using Application.Abstractions.Data.Repositories
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@inject ICustomerRepository CustomerRepository
+
+@{
+    var user = await UserManager.FindByEmailAsync(User.Identity!.Name!);
+    ViewData["Email"] = user!.Email;
+    var headerAccount = await CustomerRepository.GetByUserIdAsync(user.Id);
+    var nameParts = new[] { headerAccount?.FirstName, headerAccount?.LastName }.OfType<string>().Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.Trim()).ToList();
+    ViewData["FirstName"] = nameParts.FirstOrDefault() ?? user.Email;
+    ViewData["FullName"] = nameParts.Count > 0 ? string.Join(" ", nameParts) : user.Email;
+    ViewData["Initials"] = nameParts.Count > 0
+        ? string.Concat(nameParts.Select(x => char.ToUpperInvariant(x[0])))
+        : (user.Email ?? "?")[..1].ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <partial name="_Header"/>
+
+    <title> Family Choice - @ViewBag.Title</title>
+
+    <partial name="_Favicons"/>
+    
+    @await RenderSectionAsync("vendorStyles", false)
+    <link href="~/css/bootstrap.min.css" rel="stylesheet" type="text/css" id="bootstrap-stylesheet" />
+    <link href="~/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/app.css" rel="stylesheet" type="text/css" id="app-stylesheet" />
+    <link href="~/css/site.css" asp-append-version="true" rel="stylesheet" type="text/css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Manrope:wght@200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">    
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+    @await RenderSectionAsync("styles", false)
+</head>
+<body data-layout="horizontal">
+    <div id="wrapper">
+        <header id="topnav">
+            <partial name="_SubMenu" />
+            <partial name="_MainMenu" />
+        </header>
+        <div class="content-page">
+            <div class="content">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-12">
+                            @await RenderSectionAsync("header", required: true)
+                        </div>
+                    </div>
+
+                    <flash dismissable="true" bootstrap-version="4"></flash>
+                    @RenderBody()
+
+                    <footer class="footer">
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    &copy; @DateTime.UtcNow.Year Family Choice. <a href="#" target="_blank">Terms &amp; conditions</a> apply.
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="text-md-right footer-links d-none d-sm-block">
+                                        <a href="#">About Us</a>
+                                        <a href="#">Contact Us</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            </div>
+        </div>
+    </div>
+    <partial name="_GlobalModals" view-data="ViewData"/>
+    <script src="~/js/vendor.min.js"></script>
+    <script src="~/js/app.min.js"></script>
+
+    @await RenderSectionAsync("scripts", false)
+</body>
+</html>

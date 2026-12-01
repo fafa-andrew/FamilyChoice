@@ -1,0 +1,41 @@
+<div id="confirm-modal" 
+     class="modal fade" 
+     tabindex="-1" 
+     role="dialog" 
+     aria-labelledby="confirmModalLabel"
+     aria-hidden="true"
+     style="display: none;">
+    <div class="modal-dialog">
+        <div class="modal-content p-0 b-0">
+            <div class="card mb-0">
+                <div id="confirm-header-color" class="card-header">
+                    <button type="button" class="close float-right" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true" style="color: white">&times;</span>
+                    </button>
+                    <h4
+                        id="confirmModalLabel"
+                        class="card-title text-white mb-0">
+                        <i id="confirm-icon" class=""></i>
+                         Confirmation
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0" id="confirm-message" style="font-size: 16px;">
+
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary waves-effect waves-light" data-dismiss="modal">
+                        No
+                    </button>
+                    <button 
+                        type="button" 
+                        id="confirm-button"
+                        class="btn btn-outline-success waves-effect waves-light"
+                        action-url="">Yes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

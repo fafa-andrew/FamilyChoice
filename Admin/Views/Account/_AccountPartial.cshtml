@@ -1,0 +1,90 @@
+@{ Layout = null; }
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    
+    <title>Family Choice - @ViewBag.Title</title>
+    
+    <link rel="icon" href="~/favicon.ico">
+    
+    <link rel="stylesheet" href="~/website/style.css">
+    <link rel="stylesheet" href="~/website/custom.css" asp-append-version="true">
+    <style>
+        span {
+            display: block;
+        }
+
+        .field-validation-error {
+            font-size: 12px;
+            margin-bottom: 10px
+        }
+
+        .validation-summary-errors > ul {
+            margin-top: 5px;
+        }
+
+            .validation-summary-errors > ul > li {
+                font-size: 12px;
+                font-style: italic;
+            }
+
+        .validation-summary-errors > span {
+            font-size: 13px;
+        }
+
+        .register-area .register-content-wrapper p a {
+            font-size: 13px;
+            color: #4d8fcc;
+        }
+
+        .apland-btn, #scrollUp, .welcome_slider .owl-dot.active::after, .newsletter-form-area .button, .footer_social_area a:hover, .footer_social_area a:focus, .tooltip-inner {
+            background-color: #4d8fcc;
+        }
+
+        .register-area .register-content-wrapper .register-form .forgot-password {
+            color: black;
+        }
+
+        .apland-btn:hover {
+            color: black;
+        }
+    </style>
+   
+</head>
+<body>
+<!-- Preloader-->
+<div id="preloader">
+    <div class="apland-load"></div>
+</div>
+<!-- Register Area-->
+<div class="register-area d-flex">
+    <div class="register-content-wrapper d-flex align-items-center">
+        <div class="register-content w-100">
+            <!-- Logo-->
+            <a class="logo d-inline-flex align-items-end" asp-action="Login" asp-controller="Account">
+                <strong class="brand-logo-auth brand-logo-text">Family Choice</strong>
+                <span class="brand-logo-tag">Admin</span>
+            </a>
+
+            @RenderBody()
+            <div class="footer_bottom">
+                <p>&copy; @DateTime.UtcNow.Year Family Choice</p>
+            </div>
+        </div>
+    </div>        
+    @await RenderSectionAsync("RightSideContent", true)
+</div>
+
+<script src="~/website/js/jquery.min.js"></script>
+<script src="~/website/js/bootstrap.min.js"></script>
+<script src="~/website/js/jquery.countdown.min.js"></script>
+<script src="~/website/js/jquery.magnific-popup.min.js"></script>
+<script src="~/website/js/wow.min.js"></script>
+<script src="~/website/js/default/active.js"></script>
+@await RenderSectionAsync("scripts", false)
+</body>
+</html>

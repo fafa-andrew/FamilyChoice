@@ -1,0 +1,188 @@
+@using Application.Shared
+@using Domain.Entities.Orders
+@using Domain.Entities.Payments
+@model Application.Features.Orders.OrderDetails
+
+@{
+    var order = Model.Order;
+    ViewBag.Title = $"Order {order.OrderNumber}";
+
+    string Name(Enum value) => value.GetDisplayName(doPascalSpacing: true);
+    string Money(long pesewas) => TextFormatter.FormatAsMoney(pesewas / 100m);
+
+    (string Label, string Icon, string Color, string Message) TriggerButton(OrderStatusTrigger trigger) => trigger switch
+    {
+        OrderStatusTrigger.MarkReady => ("Mark ready for delivery", "fe-package", "success", "Mark this order as packed and ready for delivery?"),
+        OrderStatusTrigger.Deliver => ("Mark delivered", "fe-truck", "primary", "Mark this order as delivered to the customer?"),
+        OrderStatusTrigger.Complete => ("Complete", "fe-check-circle", "success", "Complete this order? Nothing more is expected on it."),
+        OrderStatusTrigger.Cancel => ("Cancel order", "fe-x-circle", "danger", "Cancel this order? It will wait for a refund of the customer's payment."),
+        _ => (Name(trigger), "fe-arrow-right", "secondary", $"{Name(trigger)} this order?")
+    };
+}
+
+@section header{
+    <div class="page-title-box">
+        <div class="page-title-right">
+            <a asp-action="Index" class="btn btn-light waves-effect"><i class="fe-arrow-left"></i> Go Back</a>
+            @foreach (var trigger in Model.StaffTriggers)
+            {
+                var button = TriggerButton(trigger);
+                <a href="#"
+                   class="btn btn-outline-@button.Color waves-effect waves-light action ml-1"
+                   data-toggle="modal"
+                   data-target="#confirm-modal"
+                   data-confirm-icon="@button.Icon"
+                   data-confirm-header-color="bg-@button.Color"
+                   data-confirm-message="@button.Message"
+                   data-confirm-form="trigger-@trigger-form">
+                    <i class="@button.Icon"></i> @button.Label
+                </a>
+            }
+        </div>
+        <h4 class="page-title"><i class="fe-shopping-cart"></i> Order @order.OrderNumber</h4>
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="header-title mb-3">Order</h4>
+                <p class="text-muted text-uppercase mb-1">Status</p>
+                <p>@Name(order.Status)</p>
+                <p class="text-muted text-uppercase mb-1">Placed</p>
+                <p>@order.CreatedOn.ToString("MMM dd, yyyy HH:mm")</p>
+                <p class="text-muted text-uppercase mb-1">Notes</p>
+                <p class="mb-0">@(order.Notes ?? "—")</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h4 class="header-title mb-3">Delivery</h4>
+                <p class="text-muted text-uppercase mb-1">Customer</p>
+                <p>@order.CustomerName</p>
+                <p class="text-muted text-uppercase mb-1">Phone</p>
+                <p><a href="tel:+@order.PhoneNumber">@order.PhoneNumber</a></p>
+                <p class="text-muted text-uppercase mb-1">Location</p>
+                <p>@order.Location</p>
+                <p class="text-muted text-uppercase mb-1">Landmark</p>
+                <p class="mb-0">@(order.Landmark ?? "—")</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="header-title mb-3">Items</h4>
+                <div class="table-responsive">
+                    <table class="table table-centered mb-0">
+                        <thead class="thead-light">
+                        <tr>
+                            <th>Product</th>
+                            <th>Pack</th>
+                            <th class="text-right">Qty</th>
+                            <th class="text-right">Unit price</th>
+                            <th class="text-right">Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var item in order.Items)
+                        {
+                            <tr>
+                                <td>@item.ProductName</td>
+                                <td>@item.PackSize @Name(item.Unit)</td>
+                                <td class="text-right">@item.Quantity</td>
+                                <td class="text-right">@Money(item.UnitPricePesewas)</td>
+                                <td class="text-right">@Money(item.TotalPesewas)</td>
+                            </tr>
+                        }
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <td colspan="4" class="text-right text-muted">Subtotal</td>
+                            <td class="text-right">@Money(order.SubtotalPesewas)</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="text-right text-muted">Delivery</td>
+                            <td class="text-right">@Money(order.DeliveryFeePesewas)</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="text-right font-weight-bold">Total</td>
+                            <td class="text-right font-weight-bold">@Money(order.TotalPesewas)</td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h4 class="header-title mb-3">Payments</h4>
+                @if (order.Payments.Count == 0)
+                {
+                    <p class="text-muted mb-0">No payments recorded.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-centered mb-0">
+                            <thead class="thead-light">
+                            <tr>
+                                <th>Method</th>
+                                <th>Reference</th>
+                                <th class="text-right">Amount</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var payment in order.Payments)
+                            {
+                                var method = payment.Network is { } network
+                                    ? $"{Name(payment.Method)} · {Name(network)} · {payment.PayerPhone}"
+                                    : Name(payment.Method);
+                                <tr>
+                                    <td>@method</td>
+                                    <td>@(payment.ProviderReference ?? "—")</td>
+                                    <td class="text-right">@Money(payment.AmountPesewas)</td>
+                                    <td>@Name(payment.Status)</td>
+                                    <td class="text-right">
+                                        @if (Model.CanRefund && payment.Status == PaymentStatus.Succeeded)
+                                        {
+                                            <a href="#"
+                                               class="btn btn-sm btn-outline-danger waves-effect action"
+                                               data-toggle="modal"
+                                               data-target="#confirm-modal"
+                                               data-confirm-icon="fe-rotate-ccw"
+                                               data-confirm-header-color="bg-danger"
+                                               data-confirm-message="Mark this payment as refunded? Only do this once the money has been returned to the customer."
+                                               data-confirm-form="refund-@payment.Id-form">
+                                                <i class="fe-rotate-ccw"></i> Refund
+                                            </a>
+                                            <form id="refund-@payment.Id-form" asp-action="Refund" asp-route-id="@order.Id" asp-route-paymentId="@payment.Id" method="post"></form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@foreach (var trigger in Model.StaffTriggers)
+{
+    <form id="trigger-@trigger-form" asp-action="ChangeStatus" asp-route-id="@order.Id" asp-route-trigger="@trigger" method="post"></form>
+}
+
+<partial name="_ConfirmModal"/>
+
+@section scripts{
+    <script src="~/js/confirm-modal.js"></script>
+}

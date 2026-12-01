@@ -1,3 +1,4 @@
+using Application.Features.Payments;
 using Application.Shared;
 using Domain.Entities.Orders;
 
@@ -14,5 +15,9 @@ public class OrderDto : OwnedBaseDto
     public long TotalPesewas { get; set; }
     public string? Notes { get; set; }
     public OrderStatus Status { get; set; }
+    public string CustomerFirstName { get; set; } = null!;
+    public string CustomerLastName { get; set; } = null!;
     public List<OrderItemDto> Items { get; set; } = [];
+    public List<PaymentDto> Payments { get; set; } = [];
+    public string CustomerName => $"{CustomerFirstName} {CustomerLastName}";
 }

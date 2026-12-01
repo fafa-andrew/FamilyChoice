@@ -18,6 +18,8 @@ public sealed class OrderStateMachine
 
     public bool CanFire(OrderStatusTrigger trigger) => _sm.CanFire(trigger);
 
+    public IReadOnlyList<OrderStatusTrigger> PermittedTriggers => _sm.PermittedTriggers.ToList();
+
     public void Fire(OrderStatusTrigger trigger)
     {
         _sm.Fire(trigger);

@@ -7,6 +7,9 @@ Hosts:
 - Admin: staff back office (Orders, Products, Payments, Customers). https://localhost:7067 (http 5120). Built on the Oxigin admin template; roles `root, sysadmin`.
 - Website: the customer storefront (not built yet). https://localhost:7163 (http 5231).
 
+## Agreed JavaScript exceptions
+- Admin dashboard money-received chart: c3 (with d3) from Admin/wwwroot/libs, set up in Admin/wwwroot/js/pages/dashboard-chart.init.js using jQuery. The view only puts the server-calculated day labels and amounts in `data-` attributes; the script only draws them
+
 ## Commands (only when asked)
 - Build: dotnet build FamilyChoice.sln
 - Test: dotnet test FamilyChoice.sln --no-build (after building)

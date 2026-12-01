@@ -98,4 +98,31 @@ public class DashboardServiceTests
         var recentIds = summary.RecentOrders.Select(x => x.Id).ToList();
         recentIds.Should().Equal(Enumerable.Range(1, DashboardService.RecentOrderCount));
     }
+
+    [Fact]
+    public async Task GetSummaryAsync_PaymentsOverTheLastFortnight_FillsEveryDayWithItsTotal()
+    {
+        var today = OrderPlaced(1, Now);
+        var threeDaysAgo = OrderPlaced(2, Now.AddDays(-3));
+        var twentyDaysAgo = OrderPlaced(3, Now.AddDays(-20));
+        var refundedToday = OrderPlaced(4, Now);
+
+        var summary = await CreateSut(
+            [today, threeDaysAgo, twentyDaysAgo, refundedToday],
+            PaymentFor(today, 90, Now),
+            PaymentFor(threeDaysAgo, 91, Now.AddDays(-3)),
+            PaymentFor(twentyDaysAgo, 92, Now.AddDays(-20)),
+            PaymentFor(refundedToday, 93, Now, refunded: true)).GetSummaryAsync();
+
+        var todayDate = DateOnly.FromDateTime(Now);
+        var threeDaysAgoDate = todayDate.AddDays(-3);
+        var series = summary.ReceivedPerDay;
+
+        series.Should().HaveCount(DashboardService.ChartLengthInDays);
+        series[0].Day.Should().Be(todayDate.AddDays(1 - DashboardService.ChartLengthInDays));
+        series[^1].Day.Should().Be(todayDate);
+        series[^1].Pesewas.Should().Be(today.TotalPesewas);
+        series.Single(x => x.Day == threeDaysAgoDate).Pesewas.Should().Be(threeDaysAgo.TotalPesewas);
+        series.Where(x => x.Day != todayDate && x.Day != threeDaysAgoDate).Should().OnlyContain(x => x.Pesewas == 0);
+    }
 }

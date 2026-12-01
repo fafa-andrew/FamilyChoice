@@ -22,11 +22,13 @@ public sealed class DashboardService(
 {
     public const int RecentOrderCount = 10;
     public const int WeekLengthInDays = 7;
+    public const int ChartLengthInDays = 14;
 
     public async Task<DashboardSummary> GetSummaryAsync(CancellationToken ct = default)
     {
         var todayStart = DateTime.UtcNow.Date;
         var weekStart = todayStart.AddDays(1 - WeekLengthInDays);
+        var chartStart = todayStart.AddDays(1 - ChartLengthInDays);
 
         var allOrders = orderRepository.All();
         var statusCounts = await allOrders.CountByStatusAsync(ct);
@@ -48,6 +50,10 @@ public sealed class DashboardService(
             .ToListAsync(ct);
         var recentOrderDtos = mapper.Map<List<OrderDto>>(recentOrders);
 
+        var chartPayments = paymentRepository.All(q => q.WhereSucceeded().WherePaidSince(chartStart));
+        var totalsByDay = await chartPayments.SumByDayAsync(ct);
+        var receivedPerDay = BuildDailySeries(chartStart, totalsByDay);
+
         return new DashboardSummary(
             toPackCount,
             toDeliverCount,
@@ -57,12 +63,28 @@ public sealed class DashboardService(
             todayReceivedPesewas,
             weekOrderCount,
             weekReceivedPesewas,
-            recentOrderDtos);
+            recentOrderDtos,
+            receivedPerDay);
     }
 
     private async Task<long> SumReceivedAsync(DateTime since, CancellationToken ct)
     {
         var payments = paymentRepository.All(q => q.WhereSucceeded().WherePaidSince(since));
         return await payments.SumAsync(x => x.AmountPesewas, ct);
+    }
+
+    private static List<DailyAmount> BuildDailySeries(DateTime start, IReadOnlyDictionary<DateOnly, long> totalsByDay)
+    {
+        var firstDay = DateOnly.FromDateTime(start);
+        var series = new List<DailyAmount>(ChartLengthInDays);
+
+        for (var offset = 0; offset < ChartLengthInDays; offset++)
+        {
+            var day = firstDay.AddDays(offset);
+            var pesewas = totalsByDay.GetValueOrDefault(day);
+            series.Add(new DailyAmount(day, pesewas));
+        }
+
+        return series;
     }
 }

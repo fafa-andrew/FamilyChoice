@@ -11,4 +11,5 @@ public sealed record DashboardSummary(
     long TodayReceivedPesewas,
     int WeekOrderCount,
     long WeekReceivedPesewas,
-    IReadOnlyList<OrderDto> RecentOrders);
+    IReadOnlyList<OrderDto> RecentOrders,
+    IReadOnlyList<DailyAmount> ReceivedPerDay);

@@ -1,0 +1,27 @@
+@using Application.Features.Products
+@model StorefrontProduct
+
+@{
+    var iconUrl = Url.Content(Model.IconPath);
+}
+
+<article class="bg-card rounded-2xl border border-line p-4 flex flex-col">
+    <div class="rounded-xl aspect-[4/3] bg-soft grid place-items-center mb-4">
+        <img src="@iconUrl" width="120" height="120" alt="" loading="lazy"/>
+    </div>
+    <p class="text-sm text-mute mb-1">@Model.CategoryLabel</p>
+    <h3 class="font-head font-bold text-xl leading-tight">@Model.Name</h3>
+    @if (Model.LocalName is not null)
+    {
+        <p class="text-sm text-mute mt-1">@Model.LocalName</p>
+    }
+    <dl class="mt-4 pt-4 border-t border-line space-y-3">
+        @foreach (var variant in Model.Variants)
+        {
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <dt class="text-sm">@variant.SizeLabel</dt>
+                <dd class="font-head font-bold text-lg whitespace-nowrap">@variant.PriceLabel</dd>
+            </div>
+        }
+    </dl>
+</article>

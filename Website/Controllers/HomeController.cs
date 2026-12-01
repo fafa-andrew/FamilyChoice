@@ -1,14 +1,17 @@
 using System.Diagnostics;
+using Application.Features.Products;
+using Domain.Entities.Products;
 using Microsoft.AspNetCore.Mvc;
 using Website.Models;
 
 namespace Website.Controllers;
 
-public class HomeController : Controller
+public class HomeController(IStorefrontProductService storefrontProductService) : Controller
 {
-    public IActionResult Index()
+    public async Task<ActionResult> Index(string? search, Category? category)
     {
-        return View();
+        var shop = await storefrontProductService.GetShopAsync(search, category);
+        return View(shop);
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

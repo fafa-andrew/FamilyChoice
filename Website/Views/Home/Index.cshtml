@@ -1,10 +1,13 @@
+@using Application.Features.Products
+@model StorefrontShop
+
 @{
     ViewData["Title"] = "Fresh groceries, delivered across Accra";
 }
 
 <partial name="_Hero"/>
 <partial name="_TrustStrip"/>
-<partial name="_Shop"/>
+<partial name="_Shop" model="Model"/>
 <partial name="_Bundles"/>
 <partial name="_OwnRange"/>
 <partial name="_HowItWorks"/>

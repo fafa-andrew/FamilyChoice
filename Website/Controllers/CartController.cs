@@ -18,6 +18,13 @@ public class CartController(ICachedCartService cachedCartService) : Controller
         return View(summary);
     }
 
+    [HttpGet]
+    public async Task<ActionResult> DrawerContent(CancellationToken ct)
+    {
+        var summary = await cachedCartService.GetSummaryAsync(ct);
+        return PartialView("_Content", summary);
+    }
+
     [HttpPost]
     public Task<ActionResult> Add(CartItemViewModel model, CancellationToken ct)
     {
@@ -57,36 +64,52 @@ public class CartController(ICachedCartService cachedCartService) : Controller
     {
         if (!ModelState.IsValid)
         {
-            TempData["CartError"] = "Please check the quantities and notes, then try again.";
-            return RedirectToAction(nameof(Index));
+            return Failure("Please check the quantities and notes, then try again.");
         }
 
         try
         {
             await action();
-            TempData["CartSuccess"] = successMessage;
         }
         catch (RecordNotFoundException)
         {
-            TempData["CartError"] = "That product is no longer available.";
+            return Failure("That product is no longer available.");
         }
         catch (DomainException exception)
         {
-            TempData["CartError"] = exception.Message;
+            return Failure(exception.Message);
         }
         catch (ArgumentOutOfRangeException)
         {
-            TempData["CartError"] = "Choose a quantity between 1 and 1,000.";
+            return Failure("Choose a quantity between 1 and 1,000.");
         }
         catch (ArgumentException)
         {
-            TempData["CartError"] = "Enter valid notes of up to 2,000 characters.";
+            return Failure("Enter valid notes of up to 2,000 characters.");
         }
         catch (InvalidOperationException)
         {
-            TempData["CartError"] = "Your basket has changed. Refresh it and try again.";
+            return Failure("Your basket has changed. Refresh it and try again.");
         }
 
+        return Success(successMessage);
+    }
+
+    private ActionResult Success(string message)
+    {
+        if (IsAjaxRequest()) return Json(new { success = true, message });
+
+        TempData["CartSuccess"] = message;
         return RedirectToAction(nameof(Index));
     }
+
+    private ActionResult Failure(string message)
+    {
+        if (IsAjaxRequest()) return BadRequest(new { success = false, message });
+
+        TempData["CartError"] = message;
+        return RedirectToAction(nameof(Index));
+    }
+
+    private bool IsAjaxRequest() => Request.Headers["X-Requested-With"] == "XMLHttpRequest";
 }

@@ -35,6 +35,7 @@ public class CachedCartServiceTests
         var result = await sut.GetSummaryAsync();
 
         result.Items.Should().BeEmpty();
+        result.ItemCount.Should().Be(0);
         result.Notes.Should().Be("Call on arrival");
         result.SubtotalLabel.Should().Be("GHS 0.00");
         result.DeliveryFeeLabel.Should().Be("GHS 0.00");
@@ -61,6 +62,7 @@ public class CachedCartServiceTests
         item.ProductName.Should().Be("Gari");
         item.SizeLabel.Should().Be("5 kg");
         item.Quantity.Should().Be(2);
+        result.ItemCount.Should().Be(2);
         item.UnitPriceLabel.Should().Be("GHS 125.50");
         item.TotalPriceLabel.Should().Be("GHS 251.00");
         item.IsAvailable.Should().BeTrue();
@@ -89,6 +91,7 @@ public class CachedCartServiceTests
 
         result.Items.Should().HaveCount(2);
         var item = result.Items.Single(x => x.ProductVariantId == 2);
+        result.ItemCount.Should().Be(11);
         item.IsAvailable.Should().BeFalse();
         item.UnitPriceLabel.Should().Be("GHS 500.00");
         item.TotalPriceLabel.Should().Be("—");
@@ -112,6 +115,7 @@ public class CachedCartServiceTests
         item.ProductVariantId.Should().Be(99);
         item.ProductName.Should().Be("Unavailable product");
         item.Quantity.Should().Be(3);
+        result.ItemCount.Should().Be(3);
         item.UnitPriceLabel.Should().Be("—");
         item.TotalPriceLabel.Should().Be("—");
         item.IsAvailable.Should().BeFalse();
@@ -173,6 +177,7 @@ public class CachedCartServiceTests
 
         result.Items.Should().HaveCount(2);
         result.SubtotalLabel.Should().Be("GHS 285.00");
+        result.ItemCount.Should().Be(5);
         result.DeliveryFeeLabel.Should().Be("GHS 25.00");
         result.TotalLabel.Should().Be("GHS 310.00");
     }

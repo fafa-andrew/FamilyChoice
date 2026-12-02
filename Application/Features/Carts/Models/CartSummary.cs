@@ -6,4 +6,7 @@ public sealed record CartSummary(
     string SubtotalLabel,
     string DeliveryFeeLabel,
     string TotalLabel,
-    bool HasUnavailableItems);
+    bool HasUnavailableItems)
+{
+    public int ItemCount => Items.Sum(x => x.Quantity);
+}

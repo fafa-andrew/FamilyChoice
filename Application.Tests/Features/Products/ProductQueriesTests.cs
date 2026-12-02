@@ -8,6 +8,54 @@ namespace Application.Tests.Features.Products;
 
 public class ProductQueriesTests
 {
+    [Fact]
+    public async Task WhereVariantIds_RequestedIds_ReturnsMatchingVariantsRegardlessOfAvailability()
+    {
+        var available = TestEntities.CreateVariant(id: 1);
+        var unavailable = TestEntities.CreateVariant(id: 2);
+        unavailable.Product.MarkVariantUnavailable(unavailable.Sku);
+        var inactive = TestEntities.CreateVariant(id: 3);
+        inactive.Product.Deactivate();
+        var other = TestEntities.CreateVariant(id: 4);
+        ProductVariant[] variants = [available, unavailable, inactive, other];
+        var query = new TestAsyncEnumerable<ProductVariant>(variants);
+        int[] ids = [1, 2, 3, 3, 99];
+
+        var matching = query.WhereVariantIds(ids);
+        var result = await matching.ToListAsync();
+
+        var resultIds = result.Select(x => x.Id);
+        resultIds.Should().BeEquivalentTo(1, 2, 3);
+    }
+
+    [Fact]
+    public async Task WhereVariantIds_EmptyIds_ReturnsEmpty()
+    {
+        var variant = TestEntities.CreateVariant(id: 1);
+        ProductVariant[] variants = [variant];
+        var query = new TestAsyncEnumerable<ProductVariant>(variants);
+        int[] ids = [];
+
+        var matching = query.WhereVariantIds(ids);
+        var result = await matching.ToListAsync();
+
+        result.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task WhereVariantIds_NoMatchingIds_ReturnsEmpty()
+    {
+        var variant = TestEntities.CreateVariant(id: 1);
+        ProductVariant[] variants = [variant];
+        var query = new TestAsyncEnumerable<ProductVariant>(variants);
+        int[] ids = [99];
+
+        var matching = query.WhereVariantIds(ids);
+        var result = await matching.ToListAsync();
+
+        result.Should().BeEmpty();
+    }
+
     [Theory]
     [InlineData(true, true, true)]
     [InlineData(true, false, false)]

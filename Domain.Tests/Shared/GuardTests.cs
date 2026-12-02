@@ -1,9 +1,59 @@
+using System.Text.RegularExpressions;
 using Domain.Shared;
 
 namespace Domain.Tests.Shared;
 
 public class GuardTests
 {
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("\t\r\n")]
+    public void AgainstBadOptionalString_BlankValue_ReturnsNull(string? value)
+    {
+        var result = Guard.AgainstBadOptionalString(value, 10, "notes", Regexes.AlphaNumericRegex, "Invalid notes.");
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public void AgainstBadOptionalString_PaddedValueAtLimit_ReturnsTrimmedValue()
+    {
+        var result = Guard.AgainstBadOptionalString("  Gari  ", 4, "name", Regexes.AlphaNumericRegex, "Invalid name.");
+
+        Assert.Equal("Gari", result);
+    }
+
+    [Fact]
+    public void AgainstBadOptionalString_ValueExceedsLimit_ThrowsWithFieldName()
+    {
+        var act = () => Guard.AgainstBadOptionalString("  Gari  ", 3, "name", Regexes.AlphaNumericRegex, "Invalid name.");
+
+        var exception = Assert.Throws<ArgumentException>(act);
+        Assert.Equal("name", exception.ParamName);
+    }
+
+    [Fact]
+    public void AgainstBadOptionalString_ValueDoesNotMatchPattern_ThrowsWithMessageAndFieldName()
+    {
+        var act = () => Guard.AgainstBadOptionalString("<script>", 20, "notes", Regexes.AlphaNumericRegex, "Invalid notes.");
+
+        var exception = Assert.Throws<ArgumentException>(act);
+        Assert.StartsWith("Invalid notes.", exception.Message);
+        Assert.Equal("notes", exception.ParamName);
+    }
+
+    [Fact]
+    public void AgainstBadOptionalString_CustomPattern_UsesSuppliedPattern()
+    {
+        var pattern = new Regex("^[0-9]+$");
+
+        var result = Guard.AgainstBadOptionalString("  0123  ", 4, "code", pattern, "Invalid code.");
+
+        Assert.Equal("0123", result);
+    }
+
     [Fact]
     public void AgainstBadString_PaddedValue_ReturnsTrimmedValue()
     {

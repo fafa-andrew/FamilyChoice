@@ -26,6 +26,173 @@ public class CachedCartServiceTests
     }
 
     [Fact]
+    public async Task GetSummaryAsync_EmptyCart_ReturnsZeroTotalsAndPreservesNotes()
+    {
+        var quantities = new Dictionary<int, int>();
+        var cart = new CachedCart(quantities, "Call on arrival");
+        var sut = CreateSut(cart);
+
+        var result = await sut.GetSummaryAsync();
+
+        result.Items.Should().BeEmpty();
+        result.Notes.Should().Be("Call on arrival");
+        result.SubtotalLabel.Should().Be("GHS 0.00");
+        result.DeliveryFeeLabel.Should().Be("GHS 0.00");
+        result.TotalLabel.Should().Be("GHS 0.00");
+        result.HasUnavailableItems.Should().BeFalse();
+        _store.Verify(x => x.SaveAsync(It.IsAny<CachedCart>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task GetSummaryAsync_PriceChanged_UsesCurrentCataloguePriceAndCachedQuantity()
+    {
+        var quantities = new Dictionary<int, int> { [1] = 2 };
+        var cart = new CachedCart(quantities, "Call on arrival");
+        var product = TestEntities.CreateProduct();
+        var variant = TestEntities.CreateVariant(id: 1, pricePesewas: 12000, product: product);
+        product.UpdateVariantPrice(variant.Sku, 12550);
+        var otherVariant = TestEntities.CreateVariant(id: 2, pricePesewas: 99999);
+        var sut = CreateSut(cart, variant, otherVariant);
+
+        var result = await sut.GetSummaryAsync();
+
+        var item = result.Items.Should().ContainSingle().Which;
+        item.ProductVariantId.Should().Be(1);
+        item.ProductName.Should().Be("Gari");
+        item.SizeLabel.Should().Be("5 kg");
+        item.Quantity.Should().Be(2);
+        item.UnitPriceLabel.Should().Be("GHS 125.50");
+        item.TotalPriceLabel.Should().Be("GHS 251.00");
+        item.IsAvailable.Should().BeTrue();
+        result.SubtotalLabel.Should().Be("GHS 251.00");
+        result.DeliveryFeeLabel.Should().Be("GHS 25.00");
+        result.TotalLabel.Should().Be("GHS 276.00");
+        result.Notes.Should().Be("Call on arrival");
+        result.HasUnavailableItems.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task GetSummaryAsync_UnavailableItem_RemainsVisibleButDoesNotAffectTotals(bool isActive, bool isAvailable)
+    {
+        var quantities = new Dictionary<int, int> { [1] = 1, [2] = 10 };
+        var cart = new CachedCart(quantities, null);
+        var available = TestEntities.CreateVariant(id: 1, pricePesewas: 10000);
+        var product = TestEntities.CreateProduct();
+        var unavailable = TestEntities.CreateVariant(id: 2, pricePesewas: 50000, product: product);
+        if (!isActive) product.Deactivate();
+        if (!isAvailable) product.MarkVariantUnavailable(unavailable.Sku);
+        var sut = CreateSut(cart, available, unavailable);
+
+        var result = await sut.GetSummaryAsync();
+
+        result.Items.Should().HaveCount(2);
+        var item = result.Items.Single(x => x.ProductVariantId == 2);
+        item.IsAvailable.Should().BeFalse();
+        item.UnitPriceLabel.Should().Be("GHS 500.00");
+        item.TotalPriceLabel.Should().Be("—");
+        result.SubtotalLabel.Should().Be("GHS 100.00");
+        result.DeliveryFeeLabel.Should().Be("GHS 25.00");
+        result.TotalLabel.Should().Be("GHS 125.00");
+        result.HasUnavailableItems.Should().BeTrue();
+        quantities.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task GetSummaryAsync_DeletedVariant_ReturnsRemovableUnavailableLine()
+    {
+        var quantities = new Dictionary<int, int> { [99] = 3 };
+        var cart = new CachedCart(quantities, null);
+        var sut = CreateSut(cart);
+
+        var result = await sut.GetSummaryAsync();
+
+        var item = result.Items.Should().ContainSingle().Which;
+        item.ProductVariantId.Should().Be(99);
+        item.ProductName.Should().Be("Unavailable product");
+        item.Quantity.Should().Be(3);
+        item.UnitPriceLabel.Should().Be("—");
+        item.TotalPriceLabel.Should().Be("—");
+        item.IsAvailable.Should().BeFalse();
+        result.TotalLabel.Should().Be("GHS 0.00");
+        result.HasUnavailableItems.Should().BeTrue();
+        quantities[99].Should().Be(3);
+        _store.Verify(x => x.SaveAsync(It.IsAny<CachedCart>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task GetSummaryAsync_AllItemsUnavailable_ReturnsZeroTotals()
+    {
+        var quantities = new Dictionary<int, int> { [1] = 2 };
+        var cart = new CachedCart(quantities, null);
+        var product = TestEntities.CreateProduct();
+        var variant = TestEntities.CreateVariant(id: 1, product: product);
+        product.MarkVariantUnavailable(variant.Sku);
+        var sut = CreateSut(cart, variant);
+
+        var result = await sut.GetSummaryAsync();
+
+        result.Items.Should().ContainSingle();
+        result.SubtotalLabel.Should().Be("GHS 0.00");
+        result.DeliveryFeeLabel.Should().Be("GHS 0.00");
+        result.TotalLabel.Should().Be("GHS 0.00");
+        result.HasUnavailableItems.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(49_999L, "GHS 25.00", "GHS 524.99")]
+    [InlineData(50_000L, "GHS 0.00", "GHS 500.00")]
+    [InlineData(50_001L, "GHS 0.00", "GHS 500.01")]
+    public async Task GetSummaryAsync_DeliveryThreshold_AppliesCurrentDeliveryFeeRule(
+        long pricePesewas,
+        string expectedFee,
+        string expectedTotal)
+    {
+        var quantities = new Dictionary<int, int> { [1] = 1 };
+        var cart = new CachedCart(quantities, null);
+        var variant = TestEntities.CreateVariant(id: 1, pricePesewas: pricePesewas);
+        var sut = CreateSut(cart, variant);
+
+        var result = await sut.GetSummaryAsync();
+
+        result.DeliveryFeeLabel.Should().Be(expectedFee);
+        result.TotalLabel.Should().Be(expectedTotal);
+    }
+
+    [Fact]
+    public async Task GetSummaryAsync_MultipleVariants_AddsLineTotals()
+    {
+        var quantities = new Dictionary<int, int> { [1] = 2, [2] = 3 };
+        var cart = new CachedCart(quantities, null);
+        var first = TestEntities.CreateVariant(id: 1, pricePesewas: 12000);
+        var second = TestEntities.CreateVariant(id: 2, pricePesewas: 1500);
+        var sut = CreateSut(cart, first, second);
+
+        var result = await sut.GetSummaryAsync();
+
+        result.Items.Should().HaveCount(2);
+        result.SubtotalLabel.Should().Be("GHS 285.00");
+        result.DeliveryFeeLabel.Should().Be("GHS 25.00");
+        result.TotalLabel.Should().Be("GHS 310.00");
+    }
+
+    [Fact]
+    public async Task GetSummaryAsync_LineTotalOverflow_ThrowsWithoutChangingCart()
+    {
+        var quantities = new Dictionary<int, int> { [1] = 2 };
+        var cart = new CachedCart(quantities, null);
+        var variant = TestEntities.CreateVariant(id: 1, pricePesewas: long.MaxValue);
+        var sut = CreateSut(cart, variant);
+
+        var act = () => sut.GetSummaryAsync();
+
+        await act.Should().ThrowAsync<OverflowException>();
+        quantities[1].Should().Be(2);
+        _store.Verify(x => x.SaveAsync(It.IsAny<CachedCart>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task AddItemAsync_NewVariant_SavesQuantityAndPreservesNotes()
     {
         var quantities = new Dictionary<int, int>();
@@ -200,13 +367,13 @@ public class CachedCartServiceTests
     [InlineData("  Call on arrival  ", "Call on arrival")]
     [InlineData("   ", null)]
     [InlineData(null, null)]
-    public async Task SetNotesAsync_ValidNotes_NormalizesAndPreservesItems(string? notes, string? expectedNotes)
+    public async Task UpdateNotesAsync_ValidNotes_NormalizesAndPreservesItems(string? notes, string? expectedNotes)
     {
         var quantities = new Dictionary<int, int> { [1] = 2 };
         var cart = new CachedCart(quantities, "Old notes");
         var sut = CreateSut(cart);
 
-        await sut.SetNotesAsync(notes);
+        await sut.UpdateNotesAsync(notes);
 
         var expected = new CachedCart(quantities, expectedNotes);
         _savedCart.Should().BeEquivalentTo(expected);
@@ -214,27 +381,27 @@ public class CachedCartServiceTests
     }
 
     [Fact]
-    public async Task SetNotesAsync_NotesTooLong_ThrowsWithoutSaving()
+    public async Task UpdateNotesAsync_NotesTooLong_ThrowsWithoutSaving()
     {
         var quantities = new Dictionary<int, int>();
         var cart = new CachedCart(quantities, null);
         var sut = CreateSut(cart);
         var notes = new string('a', 2001);
 
-        var act = () => sut.SetNotesAsync(notes);
+        var act = () => sut.UpdateNotesAsync(notes);
 
         await act.Should().ThrowAsync<ArgumentException>();
         _store.Verify(x => x.SaveAsync(It.IsAny<CachedCart>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
-    public async Task SetNotesAsync_InvalidCharacters_ThrowsWithoutSaving()
+    public async Task UpdateNotesAsync_InvalidCharacters_ThrowsWithoutSaving()
     {
         var quantities = new Dictionary<int, int>();
         var cart = new CachedCart(quantities, null);
         var sut = CreateSut(cart);
 
-        var act = () => sut.SetNotesAsync("<script>");
+        var act = () => sut.UpdateNotesAsync("<script>");
 
         await act.Should().ThrowAsync<ArgumentException>();
         _store.Verify(x => x.SaveAsync(It.IsAny<CachedCart>(), It.IsAny<CancellationToken>()), Times.Never);

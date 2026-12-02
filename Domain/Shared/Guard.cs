@@ -18,6 +18,18 @@ public static class Guard
         return trimmed;
     }
 
+    public static string? AgainstBadOptionalString(
+        string? value,
+        int maxLength,
+        string fieldName,
+        Regex regex,
+        string formatErrorMessage)
+    {
+        return string.IsNullOrWhiteSpace(value) 
+            ? null : 
+            AgainstBadString(value, maxLength, fieldName, regex, formatErrorMessage);
+    }
+
     public static string AgainstBadPhone(string value, string fieldName, string formatErrorMessage)
     {
         var validated = AgainstBadString(value, 20, fieldName, Regexes.PhoneRegex, formatErrorMessage);

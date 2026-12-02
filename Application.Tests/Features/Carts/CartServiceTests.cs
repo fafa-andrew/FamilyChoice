@@ -120,13 +120,13 @@ public class CartServiceTests
     }
 
     [Fact]
-    public async Task SetNotesAsync_NoCart_CreatesCartWithNotes()
+    public async Task UpdateNotesAsync_NoCart_CreatesCartWithNotes()
     {
         var carts = RepositoryMocks.For<Cart>();
         Cart? added = null;
         carts.Setup(x => x.AddAsync(It.IsAny<Cart>())).Callback<Cart>(x => added = x);
 
-        await CreateSut(carts).SetNotesAsync(7, "Please call when you arrive");
+        await CreateSut(carts).UpdateNotesAsync(7, "Please call when you arrive");
 
         added!.Notes.Should().Be("Please call when you arrive");
         _unitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);

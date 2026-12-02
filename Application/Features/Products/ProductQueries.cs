@@ -14,6 +14,9 @@ public static class ProductQueries
     public static IQueryable<ProductVariant> IncludeProduct(this IQueryable<ProductVariant> query) =>
         query.Include(x => x.Product);
 
+    public static IQueryable<ProductVariant> WhereVariantIds(this IQueryable<ProductVariant> query, IReadOnlyCollection<int> variantIds) =>
+        query.Where(x => variantIds.Contains(x.Id));
+
     public static IQueryable<Product> ApplyFilter(this IQueryable<Product> query, Category? category, string? search)
     {
         if (category is { } value) query = query.Where(x => x.Category == value);

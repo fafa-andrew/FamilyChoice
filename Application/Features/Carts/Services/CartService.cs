@@ -14,7 +14,7 @@ public interface ICartService
     Task AddItemAsync(int customerId, int productVariantId, int quantity, CancellationToken ct = default);
     Task UpdateItemQuantityAsync(int customerId, int productVariantId, int quantity, CancellationToken ct = default);
     Task RemoveItemAsync(int customerId, int productVariantId, CancellationToken ct = default);
-    Task SetNotesAsync(int customerId, string? notes, CancellationToken ct = default);
+    Task UpdateNotesAsync(int customerId, string? notes, CancellationToken ct = default);
     Task ClearAsync(int customerId, CancellationToken ct = default);
 }
 
@@ -59,7 +59,7 @@ public sealed class CartService(
         await unitOfWork.SaveChangesAsync(ct);
     }
 
-    public async Task SetNotesAsync(int customerId, string? notes, CancellationToken ct = default)
+    public async Task UpdateNotesAsync(int customerId, string? notes, CancellationToken ct = default)
     {
         var cart = await GetOrCreateCartAsync(customerId, ct);
         cart.SetNotes(notes);

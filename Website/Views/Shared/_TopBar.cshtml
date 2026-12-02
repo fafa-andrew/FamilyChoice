@@ -1,6 +1,13 @@
+@using Application.Shared
+@using Domain.Entities.Orders
+
+@{
+    var freeDeliveryThresholdLabel = MoneyFormatter.Format(DeliveryFeeCalculator.FreeDeliveryThresholdPesewas);
+}
+
 <div class="bg-deep text-white text-sm">
     <div class="max-w-[1240px] mx-auto px-4 py-2 flex flex-wrap gap-x-6 gap-y-1 justify-center sm:justify-between">
-        <span>Free delivery on orders over <b class="whitespace-nowrap">GH₵ 400</b> anywhere in Accra</span>
+        <span>Free delivery on orders of <b class="whitespace-nowrap">@freeDeliveryThresholdLabel</b> or more anywhere in Accra</span>
         <span class="hidden sm:inline">Pay with <b>MTN MoMo · Telecel Cash · AT Money</b> or card</span>
     </div>
 </div>

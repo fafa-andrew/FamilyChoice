@@ -8,6 +8,9 @@ public class DeliveryFeeCalculatorTests
     [InlineData(1L)]
     [InlineData(10_000L)]
     [InlineData(39_999L)]
+    [InlineData(40_000L)]
+    [InlineData(40_001L)]
+    [InlineData(49_999L)]
     public void Calculate_PositiveSubtotalBelowThreshold_ReturnsStandardDeliveryFee(long subtotalPesewas)
     {
         var fee = DeliveryFeeCalculator.Calculate(subtotalPesewas);
@@ -16,8 +19,8 @@ public class DeliveryFeeCalculatorTests
     }
 
     [Theory]
-    [InlineData(40_000L)]
-    [InlineData(40_001L)]
+    [InlineData(50_000L)]
+    [InlineData(50_001L)]
     [InlineData(long.MaxValue)]
     public void Calculate_SubtotalAtOrAboveThreshold_ReturnsZero(long subtotalPesewas)
     {

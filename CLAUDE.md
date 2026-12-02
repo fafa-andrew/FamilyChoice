@@ -9,7 +9,8 @@ Hosts:
 
 ## Agreed JavaScript exceptions
 - Admin dashboard money-received chart: c3 (with d3) from Admin/wwwroot/libs, set up in Admin/wwwroot/js/pages/dashboard-chart.init.js using jQuery. The view only puts the server-calculated day labels and amounts in `data-` attributes; the script only draws them
-- Website uses its own storefront design, not the admin template: Tailwind from its CDN (pinned version) with its theme config in Website/wwwroot/js/tailwind-config.js, colours and dark mode in Website/wwwroot/css/site.css. Pages are rendered on the server; search, category filters, cart changes and sign-in are plain forms, not JavaScript
+- Website uses its own storefront design, not the admin template: Tailwind from its CDN (pinned version) with its theme config in Website/wwwroot/js/tailwind-config.js, colours and dark mode in Website/wwwroot/css/site.css. Pages are rendered on the server; search, category filters and sign-in are plain forms
+- Website basket drawer: jQuery in Website/wwwroot/js/pages/cart.init.js opens and closes the drawer and submits cart forms asynchronously. Adding a product updates the basket count and shows a confirmation without opening the drawer. Razor renders basket content; prices, availability and totals are determined on the server. Cart forms retain antiforgery protection and fall back to the Cart page without JavaScript. The drawer supports Close, Escape, backdrop dismissal and keyboard focus management
 
 ## Commands (only when asked)
 - Build: dotnet build FamilyChoice.sln

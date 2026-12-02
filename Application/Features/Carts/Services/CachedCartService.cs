@@ -15,7 +15,7 @@ public interface ICachedCartService
 {
     Task<CachedCart> GetAsync(CancellationToken ct = default);
     Task<CartSummary> GetSummaryAsync(CancellationToken ct = default);
-    Task AddItemAsync(int productVariantId, int quantity, CancellationToken ct = default);
+    Task<string> AddItemAsync(int productVariantId, int quantity, CancellationToken ct = default);
     Task UpdateItemQuantityAsync(int productVariantId, int quantity, CancellationToken ct = default);
     Task RemoveItemAsync(int productVariantId, CancellationToken ct = default);
     Task UpdateNotesAsync(string? notes, CancellationToken ct = default);
@@ -72,7 +72,7 @@ public sealed class CachedCartService(
         }
     }
 
-    public async Task AddItemAsync(int productVariantId, int quantity, CancellationToken ct = default)
+    public async Task<string> AddItemAsync(int productVariantId, int quantity, CancellationToken ct = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(productVariantId);
         ValidateQuantity(quantity);
@@ -88,6 +88,7 @@ public sealed class CachedCartService(
 
         var updated = cart with {QuantitiesByVariantId = quantities};
         await cartStore.SaveAsync(updated, ct);
+        return variant.Product.Name;
     }
 
     public async Task UpdateItemQuantityAsync(int productVariantId, int quantity, CancellationToken ct = default)

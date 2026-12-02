@@ -22,7 +22,7 @@
                 <dt class="text-sm mb-1">@variant.SizeLabel</dt>
                 <dd class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-head font-bold text-lg whitespace-nowrap">@variant.PriceLabel</span>
-                    <form asp-controller="Cart" asp-action="Add" method="post" asp-antiforgery="true">
+                    <form asp-controller="Cart" asp-action="Add" method="post" asp-antiforgery="true" data-cart-form="true">
                         <input type="hidden" name="ProductVariantId" value="@variant.Id"/>
                         <input type="hidden" name="Quantity" value="1"/>
                         <button type="submit" class="min-h-11 px-4 rounded-full bg-leaf text-[#33362f] font-bold hover:brightness-105"

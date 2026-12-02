@@ -205,11 +205,12 @@ public class CachedCartServiceTests
         var variant = TestEntities.CreateVariant(id: 1);
         var sut = CreateSut(cart, variant);
 
-        await sut.AddItemAsync(1, 2);
+        var productName = await sut.AddItemAsync(1, 2);
 
         var expectedQuantities = new Dictionary<int, int> { [1] = 2 };
         var expected = new CachedCart(expectedQuantities, "Call on arrival");
         _savedCart.Should().BeEquivalentTo(expected);
+        productName.Should().Be("Gari");
         quantities.Should().BeEmpty();
     }
 

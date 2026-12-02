@@ -28,8 +28,13 @@ public class CartController(ICachedCartService cachedCartService) : Controller
     [HttpPost]
     public Task<ActionResult> Add(CartItemViewModel model, CancellationToken ct)
     {
-        var action = () => cachedCartService.AddItemAsync(model.ProductVariantId, model.Quantity, ct);
-        return RunAsync(action, "Item added to your basket.");
+        return RunAsync(AddAsync);
+
+        async Task<string> AddAsync()
+        {
+            var productName = await cachedCartService.AddItemAsync(model.ProductVariantId, model.Quantity, ct);
+            return $"{productName} added.";
+        }
     }
 
     [HttpPost]
@@ -60,7 +65,18 @@ public class CartController(ICachedCartService cachedCartService) : Controller
         return RunAsync(action, "Your basket has been emptied.");
     }
 
-    private async Task<ActionResult> RunAsync(Func<Task> action, string successMessage)
+    private Task<ActionResult> RunAsync(Func<Task> action, string successMessage)
+    {
+        return RunAsync(RunWithMessageAsync);
+
+        async Task<string> RunWithMessageAsync()
+        {
+            await action();
+            return successMessage;
+        }
+    }
+
+    private async Task<ActionResult> RunAsync(Func<Task<string>> action)
     {
         if (!ModelState.IsValid)
         {
@@ -69,7 +85,8 @@ public class CartController(ICachedCartService cachedCartService) : Controller
 
         try
         {
-            await action();
+            var successMessage = await action();
+            return Success(successMessage);
         }
         catch (RecordNotFoundException)
         {
@@ -91,8 +108,6 @@ public class CartController(ICachedCartService cachedCartService) : Controller
         {
             return Failure("Your basket has changed. Refresh it and try again.");
         }
-
-        return Success(successMessage);
     }
 
     private ActionResult Success(string message)

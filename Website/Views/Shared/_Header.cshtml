@@ -20,9 +20,11 @@
                 <span class="hidden sm:inline">Sign in</span>
             </a>
         </div>
-        <a asp-controller="Cart" asp-action="Index" class="relative h-11 px-4 rounded-full bg-green text-white font-bold flex items-center gap-2 hover:brightness-110">
+        <a asp-controller="Cart" asp-action="Index" data-cart-open="true" aria-controls="cart-drawer" aria-haspopup="dialog" aria-expanded="false" aria-label="Basket"
+           class="relative h-11 px-4 rounded-full bg-green text-white font-bold flex items-center gap-2 hover:brightness-110">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
             <span class="hidden sm:inline">Basket</span>
+            <span data-cart-count="true" aria-hidden="true" class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-leaf text-[#33362f] text-xs grid place-items-center"></span>
         </a>
     </nav>
 </header>

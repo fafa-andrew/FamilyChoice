@@ -1,0 +1,34 @@
+@{
+    var contentUrl = Url.Action("DrawerContent", "Cart");
+}
+
+<div id="cart-drawer-shell" class="fixed inset-0 z-50 invisible pointer-events-none" aria-hidden="true" inert>
+    <button type="button" data-cart-close="true" tabindex="-1" aria-label="Close basket"
+            class="absolute inset-0 w-full h-full bg-black/50"></button>
+
+    <aside id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" tabindex="-1"
+           class="absolute top-0 right-0 h-full w-full max-w-[420px] bg-bg translate-x-full transition-transform duration-300 motion-reduce:transition-none flex flex-col shadow-2xl">
+        <div class="flex shrink-0 items-center justify-between p-4 border-b border-line">
+            <h2 id="cart-drawer-title" class="font-head font-extrabold text-2xl">Your basket</h2>
+            <button type="button" data-cart-close="true" aria-label="Close basket"
+                    class="w-11 h-11 rounded-full hover:bg-soft grid place-items-center">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto p-4">
+            <div id="cart-drawer-error" role="alert" class="hidden rounded-2xl border border-brown bg-soft p-4 mb-4">
+                <p>We couldn't load your basket. Please try again.</p>
+                <button type="button" data-cart-retry="true" class="min-h-11 mt-2 px-4 rounded-full bg-green text-white font-bold">Try again</button>
+            </div>
+            <div id="cart-drawer-content" data-content-url="@contentUrl" aria-busy="false">
+                <p role="status" class="text-mute py-6 text-center">Loading your basket…</p>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<div id="cart-notification" role="status" aria-live="polite" aria-atomic="true"
+     class="fixed top-24 left-1/2 -translate-x-1/2 z-[60] max-w-[90vw] rounded-2xl bg-ink text-bg font-semibold px-5 py-3 shadow-xl opacity-0 pointer-events-none transition-opacity motion-reduce:transition-none"></div>

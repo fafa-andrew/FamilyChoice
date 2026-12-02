@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
 </head>
 <body class="font-body">
+<div id="site-content">
 <partial name="_TopBar"/>
 <partial name="_Header"/>
 
@@ -19,6 +20,11 @@
 </main>
 
 <partial name="_Footer"/>
+</div>
+
+<partial name="_CartDrawer"/>
+<script src="~/libs/jquery/jquery.min.js" asp-append-version="true"></script>
+<script src="~/js/pages/cart.init.js" asp-append-version="true"></script>
 @await RenderSectionAsync("scripts", false)
 </body>
 </html>

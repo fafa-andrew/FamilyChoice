@@ -17,6 +17,7 @@ public interface ICachedCartService
     Task<CartSummary> GetSummaryAsync(CancellationToken ct = default);
     Task<string> AddItemAsync(int productVariantId, int quantity, CancellationToken ct = default);
     Task UpdateItemQuantityAsync(int productVariantId, int quantity, CancellationToken ct = default);
+    Task DecreaseItemAsync(int productVariantId, CancellationToken ct = default);
     Task RemoveItemAsync(int productVariantId, CancellationToken ct = default);
     Task UpdateNotesAsync(string? notes, CancellationToken ct = default);
     Task ClearAsync(CancellationToken ct = default);
@@ -46,7 +47,14 @@ public sealed class CachedCartService(
             if (!variantsById.TryGetValue(variantId, out var variant))
             {
                 var missingItem = new CartSummaryItem(
-                    variantId, "Unavailable product", "Size unavailable", quantity, "—", "—", false);
+                    variantId,
+                    "Unavailable product",
+                    CategoryIconResolver.DefaultIconPath,
+                    "Size unavailable",
+                    quantity,
+                    "—",
+                    "—",
+                    false);
 
                 items.Add(missingItem);
                 hasUnavailableItems = true;
@@ -108,6 +116,22 @@ public sealed class CachedCartService(
         await cartStore.SaveAsync(updated, ct);
     }
 
+    public async Task DecreaseItemAsync(int productVariantId, CancellationToken ct = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(productVariantId);
+
+        var cart = await cartStore.GetAsync(ct);
+        var quantities = CopyQuantities(cart);
+        if (!quantities.TryGetValue(productVariantId, out var quantity))
+            throw new InvalidOperationException("Cart item does not exist.");
+
+        if (quantity > 1) quantities[productVariantId] = quantity - 1;
+        else quantities.Remove(productVariantId);
+
+        var updated = cart with {QuantitiesByVariantId = quantities};
+        await cartStore.SaveAsync(updated, ct);
+    }
+
     public async Task RemoveItemAsync(int productVariantId, CancellationToken ct = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(productVariantId);
@@ -161,9 +185,17 @@ public sealed class CachedCartService(
         var sizeLabel = $"{packSizeLabel} {unitLabel}";
         var unitPriceLabel = MoneyFormatter.Format(variant.PricePesewas);
         var totalPriceLabel = isAvailable ? MoneyFormatter.Format(lineTotalPesewas) : "—";
+        var iconPath = CategoryIconResolver.PathFor(variant.Product.Category);
 
         return new CartSummaryItem(
-            variant.Id, variant.Product.Name, sizeLabel, quantity, unitPriceLabel, totalPriceLabel, isAvailable);
+            variant.Id,
+            variant.Product.Name,
+            iconPath,
+            sizeLabel,
+            quantity,
+            unitPriceLabel,
+            totalPriceLabel,
+            isAvailable);
     }
 
     private static CartSummary BuildSummary(

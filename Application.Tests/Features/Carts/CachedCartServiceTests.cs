@@ -2,6 +2,7 @@ using Application.Abstractions.Carts;
 using Application.Abstractions.Data;
 using Application.Abstractions.Data.Repositories;
 using Application.Features.Carts;
+using Application.Features.Products;
 using Application.Tests.Helpers;
 using AwesomeAssertions;
 using Domain.Entities.Products;
@@ -183,6 +184,20 @@ public class CachedCartServiceTests
     }
 
     [Fact]
+    public async Task GetSummaryAsync_ItemInBasket_UsesItsCategoryIcon()
+    {
+        var quantities = new Dictionary<int, int> { [1] = 1 };
+        var cart = new CachedCart(quantities, null);
+        var variant = TestEntities.CreateVariant(id: 1);
+        var sut = CreateSut(cart, variant);
+
+        var result = await sut.GetSummaryAsync();
+
+        var expectedIconPath = CategoryIconResolver.PathFor(variant.Product.Category);
+        result.Items.Single().IconPath.Should().Be(expectedIconPath);
+    }
+
+    [Fact]
     public async Task GetSummaryAsync_LineTotalOverflow_ThrowsWithoutChangingCart()
     {
         var quantities = new Dictionary<int, int> { [1] = 2 };
@@ -338,6 +353,48 @@ public class CachedCartServiceTests
 
         await act.Should().ThrowAsync<DomainException>();
         quantities[1].Should().Be(2);
+        _store.Verify(x => x.SaveAsync(It.IsAny<CachedCart>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task DecreaseItemAsync_QuantityAboveOne_TakesOneAwayAndPreservesNotes()
+    {
+        var quantities = new Dictionary<int, int> { [1] = 3 };
+        var cart = new CachedCart(quantities, "Ripe plantain only");
+        var sut = CreateSut(cart);
+
+        await sut.DecreaseItemAsync(1);
+
+        var expectedQuantities = new Dictionary<int, int> { [1] = 2 };
+        var expected = new CachedCart(expectedQuantities, "Ripe plantain only");
+        _savedCart.Should().BeEquivalentTo(expected);
+        quantities[1].Should().Be(3);
+    }
+
+    [Fact]
+    public async Task DecreaseItemAsync_LastOne_RemovesTheItem()
+    {
+        var quantities = new Dictionary<int, int> { [1] = 1, [2] = 4 };
+        var cart = new CachedCart(quantities, null);
+        var sut = CreateSut(cart);
+
+        await sut.DecreaseItemAsync(1);
+
+        var expectedQuantities = new Dictionary<int, int> { [2] = 4 };
+        var expected = new CachedCart(expectedQuantities, null);
+        _savedCart.Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public async Task DecreaseItemAsync_UnknownCartItem_ThrowsWithoutSaving()
+    {
+        var quantities = new Dictionary<int, int>();
+        var cart = new CachedCart(quantities, null);
+        var sut = CreateSut(cart);
+
+        var act = () => sut.DecreaseItemAsync(99);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
         _store.Verify(x => x.SaveAsync(It.IsAny<CachedCart>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

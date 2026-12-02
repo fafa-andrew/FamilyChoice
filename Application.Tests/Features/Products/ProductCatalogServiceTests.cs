@@ -1,4 +1,5 @@
 using Application.Abstractions.Data.Repositories;
+using Application.Features.Carts;
 using Application.Features.Products;
 using Application.Tests.Helpers;
 using AwesomeAssertions;
@@ -9,13 +10,21 @@ namespace Application.Tests.Features.Products;
 
 public class ProductCatalogServiceTests
 {
-    private static ProductCatalogService CreateSut(params Product[] products)
+    private static ProductCatalogService CreateSut(params Product[] products) =>
+        CreateSut(new Dictionary<int, int>(), products);
+
+    private static ProductCatalogService CreateSut(Dictionary<int, int> cartQuantities, params Product[] products)
     {
         var repository = RepositoryMocks.For(products);
         var unitOfWork = new Mock<IUnitOfWork>();
         var mapper = TestMapper.Create();
         var productService = new ProductService(repository.Object, unitOfWork.Object, mapper);
-        return new ProductCatalogService(productService);
+
+        var cart = new CachedCart(cartQuantities, null);
+        var cachedCartService = new Mock<ICachedCartService>();
+        cachedCartService.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(cart);
+
+        return new ProductCatalogService(productService, cachedCartService.Object);
     }
 
     [Fact]
@@ -159,5 +168,20 @@ public class ProductCatalogServiceTests
         names.Should().Equal("Gari", "Yam");
         var sizes = result.Products[1].Variants.Select(x => x.SizeLabel);
         sizes.Should().Equal("5 kg", "10 kg");
+    }
+
+    [Fact]
+    public async Task GetShopAsync_SizesInTheBasket_ReturnsTheirBasketQuantities()
+    {
+        var product = TestEntities.CreateProduct();
+        var inBasket = TestEntities.CreateVariant(id: 1, sku: "GARI-5KG", packSize: 5, product: product);
+        TestEntities.CreateVariant(id: 2, sku: "GARI-10KG", packSize: 10, pricePesewas: 22000, product: product);
+        var cartQuantities = new Dictionary<int, int> { [inBasket.Id] = 3 };
+        var sut = CreateSut(cartQuantities, product);
+
+        var result = await sut.GetShopAsync();
+
+        var quantities = result.Products.Single().Variants.ToDictionary(x => x.Id, x => x.CartQuantity);
+        quantities.Should().Equal(new Dictionary<int, int> { [1] = 3, [2] = 0 });
     }
 }

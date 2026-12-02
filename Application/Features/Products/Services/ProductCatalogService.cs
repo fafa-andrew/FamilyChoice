@@ -1,4 +1,5 @@
 using System.Globalization;
+using Application.Features.Carts;
 using Application.Shared;
 using Domain.DI;
 using Domain.Entities.Products;
@@ -11,7 +12,9 @@ public interface IProductCatalogService
 }
 
 [AutoRegister]
-public sealed class ProductCatalogService(IProductService productService) : IProductCatalogService
+public sealed class ProductCatalogService(
+    IProductService productService,
+    ICachedCartService cachedCartService) : IProductCatalogService
 {
     public async Task<ShopCatalog> GetShopAsync(string? search = null, Category? category = null)
     {
@@ -19,12 +22,13 @@ public sealed class ProductCatalogService(IProductService productService) : IPro
         if (string.IsNullOrEmpty(normalizedSearch)) normalizedSearch = null;
 
         var products = await productService.AllAsync(ApplyCatalogQuery);
+        var cart = await cachedCartService.GetAsync();
         var productsInAscendingOrder = products.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase);
         var cards = new List<ProductCard>();
 
         foreach (var product in productsInAscendingOrder)
         {
-            var card = BuildProduct(product);
+            var card = BuildProduct(product, cart.QuantitiesByVariantId);
             cards.Add(card);
         }
 
@@ -46,7 +50,7 @@ public sealed class ProductCatalogService(IProductService productService) : IPro
         }
     }
 
-    private static ProductCard BuildProduct(ProductDto product)
+    private static ProductCard BuildProduct(ProductDto product, IReadOnlyDictionary<int, int> cartQuantities)
     {
         var variants = new List<ProductCardVariant>();
         var orderedVariants = product.Variants
@@ -68,21 +72,13 @@ public sealed class ProductCatalogService(IProductService productService) : IPro
             var packSizeLabel = variant.PackSize.ToString(CultureInfo.InvariantCulture);
             var sizeLabel = $"{packSizeLabel} {unitLabel}";
             var priceLabel = MoneyFormatter.Format(variant.PricePesewas);
-            var size = new ProductCardVariant(variant.Id, sizeLabel, priceLabel);
+            var cartQuantity = cartQuantities.GetValueOrDefault(variant.Id);
+            var size = new ProductCardVariant(variant.Id, sizeLabel, priceLabel, cartQuantity);
             variants.Add(size);
         }
 
         var categoryLabel = product.Category.GetDisplayName(doPascalSpacing: true);
-        var iconPath = product.Category switch
-        {
-            Category.Proteins => "~/images/products/fish.svg",
-            Category.Vegetables => "~/images/products/leaf.svg",
-            Category.GrainsAndNuts => "~/images/products/sack.svg",
-            Category.Staples => "~/images/products/yam.svg",
-            Category.Spices => "~/images/products/spice.svg",
-            Category.Oils => "~/images/products/bottle.svg",
-            _ => "~/images/products/sack.svg"
-        };
+        var iconPath = CategoryIconResolver.PathFor(product.Category);
 
         return new ProductCard(
             product.Id,

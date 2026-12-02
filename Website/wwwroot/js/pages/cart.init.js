@@ -18,11 +18,14 @@ $(function () {
     let loadRequest = null;
     let closeTimer;
     let notificationTimer;
+    let notesRequest = null;
+    let notesTimer;
 
     function updateCount($summary) {
         const count = $summary.attr("data-cart-item-count");
         const itemLabel = count === "1" ? "item" : "items";
         $("[data-cart-count]").text(count);
+        $("[data-cart-count-label]").text(itemLabel);
         $triggers.attr("aria-label", "Basket, " + count + " " + itemLabel);
     }
 
@@ -52,6 +55,7 @@ $(function () {
     }
 
     function refreshCart() {
+        if (notesRequest) return notesRequest.then(refreshCart, refreshCart);
         if (loadRequest) loadRequest.abort();
         $error.addClass("hidden");
         $content.attr("aria-busy", "true");
@@ -166,6 +170,53 @@ $(function () {
             event.preventDefault();
             $first.trigger("focus");
         }
+    });
+
+    function setNotesStatus($form, text, isError) {
+        $form.find("[data-notes-status]").text(text)
+            .toggleClass("text-green", !isError).toggleClass("text-brown", !!isError);
+    }
+
+    function saveNotes($form) {
+        clearTimeout(notesTimer);
+        const $field = $form.find("textarea[name='Notes']");
+        const value = $field.val();
+        if (value === $field.data("savedValue")) return notesRequest || $.Deferred().resolve().promise();
+        if (notesRequest) {
+            return notesRequest.then(function () { return saveNotes($form); }, function () { return saveNotes($form); });
+        }
+
+        setNotesStatus($form, "Saving…");
+        const request = $.ajax({ url: $form.attr("action"), method: "POST", data: $form.serialize(), dataType: "json" });
+        notesRequest = request;
+        request.done(function () {
+            $field.data("savedValue", value);
+            setNotesStatus($form, $field.val() === value ? "Saved" : "");
+        }).fail(function (xhr) {
+            setNotesStatus($form, "Not saved", true);
+            notify(xhr.responseJSON?.message || "We couldn't save your note. Please try again.");
+        }).always(function () {
+            if (notesRequest === request) notesRequest = null;
+        });
+        return request;
+    }
+
+    $("body").on("focusin", "[data-cart-notes] textarea", function () {
+        const $field = $(this);
+        if ($field.data("savedValue") === undefined) $field.data("savedValue", $field.val());
+    });
+    $("body").on("input", "[data-cart-notes] textarea", function () {
+        const $form = $(this).closest("form");
+        setNotesStatus($form, "");
+        clearTimeout(notesTimer);
+        notesTimer = setTimeout(function () { saveNotes($form); }, 900);
+    });
+    $("body").on("focusout", "[data-cart-notes] textarea", function () {
+        saveNotes($(this).closest("form"));
+    });
+    $("body").on("submit", "[data-cart-notes]", function (event) {
+        event.preventDefault();
+        saveNotes($(this));
     });
 
     $("body").on("submit", "[data-cart-form]", function (event) {

@@ -8,19 +8,37 @@
             class="absolute inset-0 w-full h-full bg-black/50"></button>
 
     <aside id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" tabindex="-1"
-           class="absolute top-0 right-0 h-full w-full max-w-[420px] bg-bg translate-x-full transition-transform duration-300 motion-reduce:transition-none flex flex-col shadow-2xl">
-        <div class="flex shrink-0 items-center justify-between p-4 border-b border-line">
-            <h2 id="cart-drawer-title" class="font-head font-extrabold text-2xl">Your basket</h2>
-            <button type="button" data-cart-close="true" aria-label="Close basket"
-                    class="w-11 h-11 rounded-full hover:bg-soft grid place-items-center">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-                    <path d="M6 6l12 12M18 6 6 18"/>
-                </svg>
-            </button>
+           class="absolute top-0 right-0 h-full w-full max-w-[400px] bg-soft translate-x-full transition-transform duration-300 motion-reduce:transition-none flex flex-col shadow-2xl">
+        <div class="shrink-0 bg-green text-white relative overflow-hidden">
+            <svg class="absolute inset-0 w-full h-full opacity-[.12] pointer-events-none" aria-hidden="true">
+                <defs>
+                    <pattern id="cart-doodle" width="220" height="220" patternUnits="userSpaceOnUse">
+                        <g fill="none" stroke="#efeadf" stroke-width="2.5" stroke-linecap="round">
+                            <path d="M30 120c10-50 50-80 90-70-20 40-50 66-90 70zM30 120c30-24 56-44 88-66"/>
+                            <path d="M150 200c-6-34 14-60 44-62-4 30-20 52-44 62zM150 200c14-22 28-40 42-58"/>
+                            <path d="M40 190c12-8 30-8 42 0"/>
+                        </g>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#cart-doodle)"/>
+            </svg>
+            <div class="relative flex items-center justify-between gap-3 px-4 py-3">
+                <div>
+                    <h2 id="cart-drawer-title" class="font-head font-bold text-2xl leading-none">Your basket</h2>
+                    <p class="text-xs text-white/85 mt-1"><span data-cart-count>0</span> <span data-cart-count-label>items</span></p>
+                </div>
+                <button type="button" data-cart-close="true" aria-label="Close basket"
+                        class="w-10 h-10 shrink-0 rounded-full bg-white/15 hover:bg-white/25 grid place-items-center">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18"/>
+                    </svg>
+                </button>
+            </div>
         </div>
+        <div class="shrink-0 h-1 bg-leaf" aria-hidden="true"></div>
 
-        <div class="flex-1 min-h-0 overflow-y-auto p-4">
-            <div id="cart-drawer-error" role="alert" class="hidden rounded-2xl border border-brown bg-soft p-4 mb-4">
+        <div class="flex-1 min-h-0 overflow-y-auto p-3">
+            <div id="cart-drawer-error" role="alert" class="hidden rounded-2xl border border-brown bg-card p-4 mb-4">
                 <p>We couldn't load your basket. Please try again.</p>
                 <button type="button" data-cart-retry="true" class="min-h-11 mt-2 px-4 rounded-full bg-green text-white font-bold">Try again</button>
             </div>

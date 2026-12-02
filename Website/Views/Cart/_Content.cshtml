@@ -3,145 +3,141 @@
 
 @{
     var idPrefix = $"cart-{Guid.NewGuid():N}";
+    var emptyIconUrl = Url.Content("~/images/products/sack.svg");
+    var shopUrl = Url.Action("Index", "Home", null, null, null, "shop");
+    var areas = new[] { "East Legon", "Madina", "Osu", "Cantonments", "Spintex", "Airport Residential", "Achimota", "Dansoman" };
+    var windows = new[] { ("morning", "Morning", "8am–12pm"), ("afternoon", "Afternoon", "12pm–4pm") };
+    const string card = "bg-card rounded-2xl border border-line p-3.5";
+    const string option = "block text-center rounded-xl border border-line bg-card py-1.5 px-2 peer-checked:border-green peer-checked:bg-soft peer-focus-visible:ring-2 peer-focus-visible:ring-leaf";
 }
 
 <div data-cart-content="true" data-cart-item-count="@Model.ItemCount">
     @if (Model.Items.Count == 0)
     {
-        <div class="rounded-3xl border border-line bg-soft px-6 py-14 text-center">
-            <h2 class="font-head font-bold text-3xl mb-3">Your basket is empty</h2>
-            <p class="text-mute">Pick something fresh for your family table.</p>
+        <div class="@card text-center py-12">
+            <div class="mx-auto w-24 h-24 rounded-2xl bg-soft grid place-items-center mb-4">
+                <img src="@emptyIconUrl" width="64" height="64" alt=""/>
+            </div>
+            <p class="font-head font-bold text-2xl">Your basket is empty</p>
+            <p class="text-mute mb-5">Add fresh items, Essentials or a dish pack.</p>
+            <a href="@shopUrl" data-cart-close="true" class="inline-grid place-items-center min-h-11 px-6 rounded-full bg-leaf text-[#33362f] font-bold hover:brightness-105">Browse groceries</a>
         </div>
     }
     else
     {
-        if (Model.HasUnavailableItems)
-        {
-            <div role="alert" class="rounded-2xl border border-brown bg-soft p-4 mb-6">
-                Some items are no longer available and are excluded from your total. You can remove them below.
-            </div>
-        }
+        <div class="space-y-3">
+            @if (Model.HasUnavailableItems)
+            {
+                <div role="alert" class="rounded-2xl border border-brown bg-card p-4">
+                    Some items are no longer available and are excluded from your total. You can remove them below.
+                </div>
+            }
 
-        <div class="space-y-6">
-            <div class="space-y-6">
-                <section class="rounded-3xl border border-line bg-card p-5 md:p-6" aria-labelledby="@(idPrefix)-items-heading">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                        <h2 id="@(idPrefix)-items-heading" class="font-head font-bold text-2xl">Basket items</h2>
-                        <form asp-controller="Cart" asp-action="Clear" method="post" asp-antiforgery="true" data-cart-form="true">
-                            <button type="submit" class="min-h-11 px-3 text-brown font-bold underline">Empty basket</button>
-                        </form>
-                    </div>
+            <section class="@card" aria-labelledby="@(idPrefix)-items-heading">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
+                    <h2 id="@(idPrefix)-items-heading" class="font-head font-bold text-lg leading-tight">Your items</h2>
+                    <form asp-controller="Cart" asp-action="Clear" method="post" asp-antiforgery="true" data-cart-form="true">
+                        <button type="submit" class="min-h-9 px-1 text-xs text-brown font-semibold underline">Empty basket</button>
+                    </form>
+                </div>
 
-                    <div class="divide-y divide-line">
-                        @foreach (var item in Model.Items)
+                <div class="divide-y divide-line">
+                    @foreach (var item in Model.Items)
+                    {
+                        var iconUrl = Url.Content(item.IconPath);
+                        var stepper = new CartStepper(item.ProductVariantId, item.Quantity);
+
+                        <article data-cart-line="@item.ProductVariantId" class="flex gap-3 items-center py-2.5 first:pt-1 last:pb-0 @(item.IsAvailable ? "" : "opacity-80")">
+                            <div class="shrink-0 w-11 h-11 rounded-lg bg-soft grid place-items-center">
+                                <img src="@iconUrl" width="32" height="32" alt=""/>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-sm font-semibold leading-snug">@item.ProductName</h3>
+                                <p class="text-xs text-mute">@item.SizeLabel</p>
+                                @if (item.IsAvailable)
+                                {
+                                    <p class="text-sm font-head font-bold whitespace-nowrap">@item.TotalPriceLabel</p>
+                                }
+                                else
+                                {
+                                    <p class="text-xs font-bold text-brown">Unavailable · @item.Quantity in basket</p>
+                                }
+                            </div>
+                            <div class="shrink-0">
+                                @if (item.IsAvailable)
+                                {
+                                    <partial name="_CartStepper" model="stepper"/>
+                                }
+                                else
+                                {
+                                    <form asp-controller="Cart" asp-action="Remove" method="post" asp-antiforgery="true" data-cart-form="true">
+                                        <input type="hidden" name="ProductVariantId" value="@item.ProductVariantId"/>
+                                        <button type="submit" class="min-h-11 px-2 text-sm text-brown font-bold underline"
+                                                aria-label="Remove @item.ProductName, @item.SizeLabel from your basket">Remove</button>
+                                    </form>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            </section>
+
+            <section class="@card space-y-2.5" aria-labelledby="@(idPrefix)-delivery-heading">
+                <h2 id="@(idPrefix)-delivery-heading" class="font-head font-bold text-lg leading-tight">Delivery</h2>
+                <fieldset disabled aria-describedby="@(idPrefix)-checkout-status" class="space-y-2.5">
+                    <legend class="sr-only">Delivery area and window</legend>
+                    <label for="@(idPrefix)-delivery-area" class="sr-only">Delivery area</label>
+                    <select id="@(idPrefix)-delivery-area" name="DeliveryArea" class="w-full h-11 px-3 rounded-xl border border-line bg-card text-base">
+                        <option value="">Choose your area</option>
+                        @foreach (var area in areas)
                         {
-                            var iconUrl = Url.Content(item.IconPath);
-                            var stepper = new CartStepper(item.ProductVariantId, item.Quantity);
-
-                            <article data-cart-line="@item.ProductVariantId" class="flex gap-3 py-4 first:pt-0 last:pb-0">
-                                <div class="shrink-0 w-16 h-16 rounded-xl bg-soft grid place-items-center">
-                                    <img src="@iconUrl" width="44" height="44" alt=""/>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-start justify-between gap-3">
-                                        <div class="min-w-0">
-                                            <h3 class="font-bold leading-tight">@item.ProductName</h3>
-                                            <p class="text-sm text-mute">@item.UnitPriceLabel · @item.SizeLabel</p>
-                                        </div>
-                                        <p class="font-head font-bold whitespace-nowrap">@item.TotalPriceLabel</p>
-                                    </div>
-                                    <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
-                                        @if (item.IsAvailable)
-                                        {
-                                            <partial name="_CartStepper" model="stepper"/>
-                                        }
-                                        else
-                                        {
-                                            <p class="text-sm font-bold text-brown">Unavailable · @item.Quantity in basket</p>
-                                        }
-                                        <form asp-controller="Cart" asp-action="Remove" method="post" asp-antiforgery="true" data-cart-form="true">
-                                            <input type="hidden" name="ProductVariantId" value="@item.ProductVariantId"/>
-                                            <button type="submit" class="min-h-11 px-2 text-sm text-brown font-bold underline"
-                                                    aria-label="Remove @item.ProductName, @item.SizeLabel from your basket">Remove</button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </article>
+                            <option>@area</option>
+                        }
+                    </select>
+                    <div role="radiogroup" aria-label="Delivery window" class="grid grid-cols-2 gap-2">
+                        @foreach (var (value, label, time) in windows)
+                        {
+                            <label class="cursor-pointer">
+                                <input type="radio" name="DeliveryWindow" value="@value" class="peer sr-only" @(value == "morning" ? "checked" : null)/>
+                                <span class="@option text-sm"><b class="font-semibold">@label</b> <span class="text-mute">@time</span></span>
+                            </label>
                         }
                     </div>
-                </section>
+                </fieldset>
 
-                <section class="rounded-3xl border border-line bg-card p-5 md:p-6" aria-labelledby="@(idPrefix)-notes-heading">
-                    <h2 id="@(idPrefix)-notes-heading" class="font-head font-bold text-2xl mb-4">Basket notes</h2>
-                    <form asp-controller="Cart" asp-action="UpdateNotes" method="post" asp-antiforgery="true" data-cart-form="true">
-                        <label for="@(idPrefix)-basket-notes" class="block text-sm font-semibold mb-2">Anything we should know? <span class="text-mute font-normal">Optional</span></label>
-                        <textarea id="@(idPrefix)-basket-notes" name="Notes" rows="4" maxlength="2000" aria-describedby="@(idPrefix)-notes-help"
-                                  placeholder="For example, ripe plantain only or call on arrival."
-                                  class="w-full px-4 py-3 rounded-2xl border border-line bg-bg">@Model.Notes</textarea>
-                        <p id="@(idPrefix)-notes-help" class="text-sm text-mute mt-2 mb-4">Up to 2,000 characters. Notes apply to the whole basket.</p>
-                        <button type="submit" class="min-h-11 px-5 rounded-full bg-green text-white font-bold">Save notes</button>
-                    </form>
-                </section>
-            </div>
+                <form asp-controller="Cart" asp-action="UpdateNotes" method="post" asp-antiforgery="true" data-cart-notes="true" class="relative">
+                    <label for="@(idPrefix)-basket-notes" class="sr-only">Notes for your order</label>
+                    <textarea id="@(idPrefix)-basket-notes" name="Notes" rows="4" maxlength="2000"
+                              placeholder="Add a note, e.g. ripe plantain only"
+                              class="w-full px-3 py-2.5 pr-16 rounded-xl border border-line bg-card text-base outline-none focus:border-green resize-y">@Model.Notes</textarea>
+                    <span data-notes-status role="status" aria-live="polite" class="absolute right-3 top-3 text-xs font-bold text-green pointer-events-none"></span>
+                    <noscript><button type="submit" class="mt-2 min-h-10 px-4 rounded-full bg-leaf text-[#33362f] text-sm font-bold">Save note</button></noscript>
+                </form>
+            </section>
 
-            <aside class="rounded-3xl border border-line bg-soft p-5 md:p-6" aria-labelledby="@(idPrefix)-summary-heading">
-                <h2 id="@(idPrefix)-summary-heading" class="font-head font-bold text-2xl mb-5">Basket total</h2>
-                @if (Model.AmountToFreeDeliveryLabel is not null)
-                {
-                    <p class="rounded-2xl bg-card border border-line px-4 py-3 text-sm mb-5">
-                        Add <strong>@Model.AmountToFreeDeliveryLabel</strong> more for free delivery.
-                    </p>
-                }
-                <dl class="space-y-3 mb-6">
-                    <div class="flex flex-wrap justify-between gap-2">
-                        <dt>Subtotal</dt>
-                        <dd class="font-semibold">@Model.SubtotalLabel</dd>
+            <aside aria-labelledby="@(idPrefix)-summary-heading"
+                   class="bg-card rounded-2xl border border-line p-3.5 [#cart-drawer_&]:sticky [#cart-drawer_&]:-bottom-3 [#cart-drawer_&]:-mx-3 [#cart-drawer_&]:-mb-3 [#cart-drawer_&]:rounded-none [#cart-drawer_&]:border-x-0 [#cart-drawer_&]:border-b-0 [#cart-drawer_&]:bg-bg [#cart-drawer_&]:shadow-[0_-8px_24px_rgba(0,0,0,.06)]">
+                <h2 id="@(idPrefix)-summary-heading" class="sr-only">Basket total</h2>
+                <dl class="text-sm space-y-0.5 mb-2">
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-mute">Subtotal</dt>
+                        <dd class="font-bold">@Model.SubtotalLabel</dd>
                     </div>
-                    <div class="flex flex-wrap justify-between gap-2">
-                        <dt>Delivery</dt>
-                        <dd class="font-semibold">@Model.DeliveryFeeLabel</dd>
-                    </div>
-                    <div class="flex flex-wrap items-baseline justify-between gap-2 pt-4 border-t border-line">
-                        <dt class="font-bold">Total</dt>
-                        <dd class="font-head font-extrabold text-2xl">@Model.TotalLabel</dd>
+                    <div class="flex justify-between gap-2">
+                        <dt class="text-mute">Delivery</dt>
+                        <dd class="font-bold">@Model.DeliveryFeeLabel</dd>
                     </div>
                 </dl>
-
-                <fieldset disabled aria-describedby="@(idPrefix)-checkout-status" class="space-y-4">
-                    <legend class="font-head font-bold text-xl mb-3">Delivery and payment</legend>
-                    <div>
-                        <label for="@(idPrefix)-delivery-area" class="block text-sm font-semibold mb-1">Delivery area</label>
-                        <select id="@(idPrefix)-delivery-area" name="DeliveryArea" class="w-full h-12 px-3 rounded-xl border border-line bg-card">
-                            <option value="">Choose an area</option>
-                            <option>East Legon</option>
-                            <option>Madina</option>
-                            <option>Osu</option>
-                            <option>Cantonments</option>
-                            <option>Spintex</option>
-                            <option>Airport Residential</option>
-                            <option>Achimota</option>
-                            <option>Dansoman</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="@(idPrefix)-delivery-window" class="block text-sm font-semibold mb-1">Delivery window</label>
-                        <select id="@(idPrefix)-delivery-window" name="DeliveryWindow" class="w-full h-12 px-3 rounded-xl border border-line bg-card">
-                            <option value="">Choose a window</option>
-                            <option value="morning">Morning, 8am–12pm</option>
-                            <option value="afternoon">Afternoon, 12pm–4pm</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="@(idPrefix)-payment-method" class="block text-sm font-semibold mb-1">Payment method</label>
-                        <select id="@(idPrefix)-payment-method" name="PaymentMethod" class="w-full h-12 px-3 rounded-xl border border-line bg-card">
-                            <option value="momo">Mobile Money</option>
-                            <option value="card">Card</option>
-                        </select>
-                    </div>
-                    <button type="button" disabled class="w-full min-h-12 px-5 rounded-full bg-green text-white font-bold opacity-60 cursor-not-allowed">Place order</button>
-                </fieldset>
-                <p id="@(idPrefix)-checkout-status" class="text-sm text-mute mt-4">Online checkout is coming soon. You can build and update your basket now.</p>
-                <p class="text-sm text-mute mt-3">Deliveries run Tuesday, Thursday and Saturday. Order by 8pm the night before.</p>
+                @if (Model.AmountToFreeDeliveryLabel is not null)
+                {
+                    <p class="text-xs font-semibold text-green mb-2">@Model.AmountToFreeDeliveryLabel away from free delivery</p>
+                }
+                <button type="button" disabled aria-describedby="@(idPrefix)-checkout-status"
+                        class="w-full min-h-12 rounded-full bg-brown text-white font-bold flex items-center justify-between gap-3 px-5 opacity-70 cursor-not-allowed">
+                    <span>Place order</span>
+                    <span class="font-head font-bold text-lg whitespace-nowrap">@Model.TotalLabel</span>
+                </button>
+                <p id="@(idPrefix)-checkout-status" class="text-xs text-mute text-center mt-1.5">Online checkout coming soon</p>
             </aside>
         </div>
     }

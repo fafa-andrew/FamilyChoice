@@ -114,3 +114,10 @@ button, a, input, select {
         scroll-behavior: auto;
     }
 }
+
+/* Slimmer quantity buttons inside the basket drawer */
+#cart-drawer [data-cart-stepper] button {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1rem;
+}

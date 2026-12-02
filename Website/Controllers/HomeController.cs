@@ -6,11 +6,11 @@ using Website.Models;
 
 namespace Website.Controllers;
 
-public class HomeController(IStorefrontProductService storefrontProductService) : Controller
+public class HomeController(IProductCatalogService productCatalogService) : Controller
 {
     public async Task<ActionResult> Index(string? search, Category? category)
     {
-        var shop = await storefrontProductService.GetShopAsync(search, category);
+        var shop = await productCatalogService.GetShopAsync(search, category);
         return View(shop);
     }
 

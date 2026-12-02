@@ -45,7 +45,7 @@ public sealed class ProductVariant : BaseEntity
         return trimmed.ToUpperInvariant();
     }
 
-    internal void EnsureCanBeOrdered()
+    public void EnsureCanBeOrdered()
     {
         var product = Product ?? throw new InvalidOperationException("ProductVariant.Product must be loaded.");
 

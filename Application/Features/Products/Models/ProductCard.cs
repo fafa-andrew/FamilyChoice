@@ -1,9 +1,9 @@
 namespace Application.Features.Products;
 
-public sealed record StorefrontProduct(
+public sealed record ProductCard(
     int Id,
     string Name,
     string? LocalName,
     string CategoryLabel,
     string IconPath,
-    IReadOnlyList<StorefrontProductVariant> Variants);
+    IReadOnlyList<ProductCardVariant> Variants);

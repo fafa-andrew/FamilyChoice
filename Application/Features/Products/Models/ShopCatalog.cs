@@ -2,8 +2,8 @@ using Domain.Entities.Products;
 
 namespace Application.Features.Products;
 
-public sealed record StorefrontShop(
+public sealed record ShopCatalog(
     string? Search,
     Category? SelectedCategory,
     IReadOnlyDictionary<Category, string> Categories,
-    IReadOnlyList<StorefrontProduct> Products);
+    IReadOnlyList<ProductCard> Products);

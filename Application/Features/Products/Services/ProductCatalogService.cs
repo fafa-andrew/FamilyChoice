@@ -5,22 +5,22 @@ using Domain.Entities.Products;
 
 namespace Application.Features.Products;
 
-public interface IStorefrontProductService
+public interface IProductCatalogService
 {
-    Task<StorefrontShop> GetShopAsync(string? search = null, Category? category = null);
+    Task<ShopCatalog> GetShopAsync(string? search = null, Category? category = null);
 }
 
 [AutoRegister]
-public sealed class StorefrontProductService(IProductService productService) : IStorefrontProductService
+public sealed class ProductCatalogService(IProductService productService) : IProductCatalogService
 {
-    public async Task<StorefrontShop> GetShopAsync(string? search = null, Category? category = null)
+    public async Task<ShopCatalog> GetShopAsync(string? search = null, Category? category = null)
     {
         var normalizedSearch = search?.Trim();
         if (string.IsNullOrEmpty(normalizedSearch)) normalizedSearch = null;
 
-        var products = await productService.AllAsync(ApplyStorefrontQuery);
+        var products = await productService.AllAsync(ApplyCatalogQuery);
         var productsInAscendingOrder = products.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase);
-        var cards = new List<StorefrontProduct>();
+        var cards = new List<ProductCard>();
 
         foreach (var product in productsInAscendingOrder)
         {
@@ -36,9 +36,9 @@ public sealed class StorefrontProductService(IProductService productService) : I
             categoryLabels.Add(value, label);
         }
 
-        return new StorefrontShop(normalizedSearch, category, categoryLabels, cards);
+        return new ShopCatalog(normalizedSearch, category, categoryLabels, cards);
 
-        IQueryable<Product> ApplyStorefrontQuery(IQueryable<Product> query)
+        IQueryable<Product> ApplyCatalogQuery(IQueryable<Product> query)
         {
             var available = query.WhereAvailableForPurchase();
             var filtered = available.ApplyFilter(category, normalizedSearch);
@@ -46,9 +46,9 @@ public sealed class StorefrontProductService(IProductService productService) : I
         }
     }
 
-    private static StorefrontProduct BuildProduct(ProductDto product)
+    private static ProductCard BuildProduct(ProductDto product)
     {
-        var variants = new List<StorefrontProductVariant>();
+        var variants = new List<ProductCardVariant>();
         var orderedVariants = product.Variants
             .OrderBy(x => x.PricePesewas)
             .ThenBy(x => x.PackSize)
@@ -68,7 +68,7 @@ public sealed class StorefrontProductService(IProductService productService) : I
             var packSizeLabel = variant.PackSize.ToString(CultureInfo.InvariantCulture);
             var sizeLabel = $"{packSizeLabel} {unitLabel}";
             var priceLabel = MoneyFormatter.Format(variant.PricePesewas);
-            var size = new StorefrontProductVariant(variant.Id, sizeLabel, priceLabel);
+            var size = new ProductCardVariant(variant.Id, sizeLabel, priceLabel);
             variants.Add(size);
         }
 
@@ -84,7 +84,7 @@ public sealed class StorefrontProductService(IProductService productService) : I
             _ => "~/images/products/sack.svg"
         };
 
-        return new StorefrontProduct(
+        return new ProductCard(
             product.Id,
             product.Name,
             product.LocalName,

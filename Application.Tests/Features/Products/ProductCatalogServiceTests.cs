@@ -7,15 +7,15 @@ using Moq;
 
 namespace Application.Tests.Features.Products;
 
-public class StorefrontProductServiceTests
+public class ProductCatalogServiceTests
 {
-    private static StorefrontProductService CreateSut(params Product[] products)
+    private static ProductCatalogService CreateSut(params Product[] products)
     {
         var repository = RepositoryMocks.For(products);
         var unitOfWork = new Mock<IUnitOfWork>();
         var mapper = TestMapper.Create();
         var productService = new ProductService(repository.Object, unitOfWork.Object, mapper);
-        return new StorefrontProductService(productService);
+        return new ProductCatalogService(productService);
     }
 
     [Fact]

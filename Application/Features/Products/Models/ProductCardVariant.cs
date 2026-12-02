@@ -1,6 +1,6 @@
 namespace Application.Features.Products;
 
-public sealed record StorefrontProductVariant(
+public sealed record ProductCardVariant(
     int Id,
     string SizeLabel,
     string PriceLabel);

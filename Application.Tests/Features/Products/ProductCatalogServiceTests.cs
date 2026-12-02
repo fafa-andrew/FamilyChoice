@@ -96,7 +96,7 @@ public class ProductCatalogServiceTests
     }
 
     [Theory]
-    [InlineData(Category.Proteins, "Proteins", "~/images/products/fish.svg")]
+    [InlineData(Category.FishAndMeat, "Proteins", "~/images/products/fish.svg")]
     [InlineData(Category.Vegetables, "Vegetables", "~/images/products/leaf.svg")]
     [InlineData(Category.GrainsAndNuts, "Grains And Nuts", "~/images/products/sack.svg")]
     [InlineData(Category.Staples, "Staples", "~/images/products/yam.svg")]
@@ -132,7 +132,7 @@ public class ProductCatalogServiceTests
         result.Categories.Should().HaveCount(6);
         Category[] expectedCategories =
         [
-            Category.Proteins,
+            Category.FishAndMeat,
             Category.Vegetables,
             Category.GrainsAndNuts,
             Category.Staples,

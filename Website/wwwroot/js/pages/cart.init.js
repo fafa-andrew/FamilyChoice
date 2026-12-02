@@ -176,6 +176,7 @@ $(function () {
         const actionUrl = $form.attr("action");
         const formData = $form.serialize();
         const productVariantId = $form.find("[name='ProductVariantId']").val();
+        const isDrawerStepper = $form.closest("#cart-drawer [data-cart-stepper]").length > 0;
         const $buttons = $("[data-cart-form] button[type='submit']");
         saving = true;
         if (loadRequest) loadRequest.abort();
@@ -184,7 +185,7 @@ $(function () {
 
         $.ajax({ url: actionUrl, method: "POST", data: formData, dataType: "json" })
             .then(function (response) {
-                notify(response.message);
+                if (!isDrawerStepper) notify(response.message);
                 refreshSteppers(productVariantId, actionUrl);
                 return refreshCart();
             }, function (xhr) {

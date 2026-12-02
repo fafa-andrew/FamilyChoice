@@ -14,6 +14,12 @@ public class HomeController(IProductCatalogService productCatalogService) : Cont
         return View(shop);
     }
 
+    public async Task<ActionResult> ShopResults(string? search, Category? category)
+    {
+        var shop = await productCatalogService.GetShopAsync(search, category);
+        return PartialView("_ShopResults", shop);
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

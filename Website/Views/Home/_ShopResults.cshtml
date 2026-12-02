@@ -1,0 +1,40 @@
+@using Application.Features.Products
+@model ShopCatalog
+
+@{
+    var hasFilters = Model.Search is not null || Model.SelectedCategory is not null;
+}
+
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <p class="text-sm text-mute">@Model.Products.Count @(Model.Products.Count == 1 ? "product" : "products")</p>
+    @if (hasFilters)
+    {
+        <a asp-controller="Home" asp-action="Index" asp-route-search="" asp-route-category="" asp-fragment="shop" data-shop-clear="true"
+           class="text-sm text-green font-bold underline">Clear filters</a>
+    }
+</div>
+
+@if (Model.Products.Count == 0)
+{
+    <div class="rounded-2xl border border-line bg-soft px-6 py-10 text-center">
+        @if (hasFilters)
+        {
+            <h3 class="font-head font-bold text-2xl mb-2">No groceries found</h3>
+            <p class="text-mute">Try another search or category, or clear the filters to browse all groceries.</p>
+        }
+        else
+        {
+            <h3 class="font-head font-bold text-2xl mb-2">Our shelves are being stocked</h3>
+            <p class="text-mute">There are no groceries available to order right now. Please check back soon.</p>
+        }
+    </div>
+}
+else
+{
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        @foreach (var product in Model.Products)
+        {
+            <partial name="_ProductCard" model="product"/>
+        }
+    </div>
+}

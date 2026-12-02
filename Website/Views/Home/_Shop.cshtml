@@ -2,7 +2,6 @@
 @model ShopCatalog
 
 @{
-    var hasFilters = Model.Search is not null || Model.SelectedCategory is not null;
     var allCategoriesClass = Model.SelectedCategory is null
         ? "bg-green text-white border-green"
         : "bg-card border-line hover:border-green";
@@ -13,11 +12,8 @@
     <p class="text-mute mb-6">Produce sourced fresh for every delivery day.</p>
 
     <div class="sticky top-[72px] z-20 -mx-4 px-4 py-3 mb-6 bg-bg/95 backdrop-blur border-b border-line">
-        <form asp-controller="Home" asp-action="Index" asp-fragment="shop" method="get" role="search" class="flex flex-wrap items-center gap-3">
-            @if (Model.SelectedCategory is not null)
-            {
-                <input type="hidden" name="category" value="@Model.SelectedCategory"/>
-            }
+        <form asp-controller="Home" asp-action="Index" asp-fragment="shop" method="get" role="search" data-shop-form="true" class="flex flex-wrap items-center gap-3">
+            <input type="hidden" name="category" value="@Model.SelectedCategory"/>
             <label for="shop-search" class="sr-only">Search groceries</label>
             <input id="shop-search" type="search" name="search" value="@Model.Search" placeholder="Search gari, tilapia, shito…"
                    class="search-input flex-1 min-w-[12rem] h-12 px-4 rounded-full border-2 border-line bg-card focus:border-green"/>
@@ -25,7 +21,7 @@
         </form>
 
         <nav aria-label="Product categories" class="scroll flex gap-2 mt-4 pb-1">
-            <a asp-controller="Home" asp-action="Index" asp-route-search="@Model.Search" asp-route-category="" asp-fragment="shop"
+            <a asp-controller="Home" asp-action="Index" asp-route-search="@Model.Search" asp-route-category="" asp-fragment="shop" data-shop-category=""
                aria-current="@(Model.SelectedCategory is null ? "page" : null)"
                class="shrink-0 h-11 px-5 rounded-full font-bold border flex items-center @allCategoriesClass">All</a>
             @foreach (var category in Model.Categories)
@@ -35,44 +31,14 @@
                     ? "bg-green text-white border-green"
                     : "bg-card border-line hover:border-green";
 
-                <a asp-controller="Home" asp-action="Index" asp-route-search="@Model.Search" asp-route-category="@category.Key" asp-fragment="shop"
+                <a asp-controller="Home" asp-action="Index" asp-route-search="@Model.Search" asp-route-category="@category.Key" asp-fragment="shop" data-shop-category="@category.Key"
                    aria-current="@(isSelected ? "page" : null)"
                    class="shrink-0 h-11 px-5 rounded-full font-bold border flex items-center @categoryClass">@category.Value</a>
             }
         </nav>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <p class="text-sm text-mute">@Model.Products.Count @(Model.Products.Count == 1 ? "product" : "products")</p>
-        @if (hasFilters)
-        {
-            <a asp-controller="Home" asp-action="Index" asp-route-search="" asp-route-category="" asp-fragment="shop"
-               class="text-sm text-green font-bold underline">Clear filters</a>
-        }
+    <div id="shop-results" data-results-url="@Url.Action("ShopResults", "Home")" aria-live="polite" aria-busy="false" class="transition-opacity motion-reduce:transition-none">
+        <partial name="_ShopResults" model="Model"/>
     </div>
-
-    @if (Model.Products.Count == 0)
-    {
-        <div class="rounded-2xl border border-line bg-soft px-6 py-10 text-center">
-            @if (hasFilters)
-            {
-                <h3 class="font-head font-bold text-2xl mb-2">No groceries found</h3>
-                <p class="text-mute">Try another search or category, or clear the filters to browse all groceries.</p>
-            }
-            else
-            {
-                <h3 class="font-head font-bold text-2xl mb-2">Our shelves are being stocked</h3>
-                <p class="text-mute">There are no groceries available to order right now. Please check back soon.</p>
-            }
-        </div>
-    }
-    else
-    {
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            @foreach (var product in Model.Products)
-            {
-                <partial name="_ProductCard" model="product"/>
-            }
-        </div>
-    }
 </section>

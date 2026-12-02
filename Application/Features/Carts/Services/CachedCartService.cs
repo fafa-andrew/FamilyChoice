@@ -16,7 +16,6 @@ public interface ICachedCartService
     Task<CachedCart> GetAsync(CancellationToken ct = default);
     Task<CartSummary> GetSummaryAsync(CancellationToken ct = default);
     Task<string> AddItemAsync(int productVariantId, int quantity, CancellationToken ct = default);
-    Task UpdateItemQuantityAsync(int productVariantId, int quantity, CancellationToken ct = default);
     Task DecreaseItemAsync(int productVariantId, CancellationToken ct = default);
     Task RemoveItemAsync(int productVariantId, CancellationToken ct = default);
     Task UpdateNotesAsync(string? notes, CancellationToken ct = default);
@@ -97,23 +96,6 @@ public sealed class CachedCartService(
         var updated = cart with {QuantitiesByVariantId = quantities};
         await cartStore.SaveAsync(updated, ct);
         return variant.Product.Name;
-    }
-
-    public async Task UpdateItemQuantityAsync(int productVariantId, int quantity, CancellationToken ct = default)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(productVariantId);
-        ValidateQuantity(quantity);
-
-        var cart = await cartStore.GetAsync(ct);
-        if (!cart.QuantitiesByVariantId.ContainsKey(productVariantId)) 
-            throw new InvalidOperationException("Cart item does not exist.");
-
-        await GetOrderableVariantAsync(productVariantId, ct);
-        var quantities = CopyQuantities(cart);
-        quantities[productVariantId] = quantity;
-
-        var updated = cart with {QuantitiesByVariantId = quantities};
-        await cartStore.SaveAsync(updated, ct);
     }
 
     public async Task DecreaseItemAsync(int productVariantId, CancellationToken ct = default)
@@ -209,8 +191,17 @@ public sealed class CachedCartService(
         var subtotalLabel = MoneyFormatter.Format(subtotalPesewas);
         var deliveryFeeLabel = MoneyFormatter.Format(deliveryFeePesewas);
         var totalLabel = MoneyFormatter.Format(totalPesewas);
+        var amountToFreeDeliveryLabel = FormatAmountToFreeDelivery(subtotalPesewas);
 
-        return new CartSummary(items, notes, subtotalLabel, deliveryFeeLabel, totalLabel, hasUnavailableItems);
+        return new CartSummary(items, notes, subtotalLabel, deliveryFeeLabel, totalLabel, amountToFreeDeliveryLabel, hasUnavailableItems);
+    }
+
+    private static string? FormatAmountToFreeDelivery(long subtotalPesewas)
+    {
+        if (subtotalPesewas is 0 or >= DeliveryFeeCalculator.FreeDeliveryThresholdPesewas) return null;
+
+        var amountToFreeDeliveryPesewas = DeliveryFeeCalculator.FreeDeliveryThresholdPesewas - subtotalPesewas;
+        return MoneyFormatter.Format(amountToFreeDeliveryPesewas);
     }
 
     private static void ValidateQuantity(int quantity)

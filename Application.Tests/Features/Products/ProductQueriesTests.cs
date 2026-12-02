@@ -25,7 +25,8 @@ public class ProductQueriesTests
         var result = await matching.ToListAsync();
 
         var resultIds = result.Select(x => x.Id);
-        resultIds.Should().BeEquivalentTo(1, 2, 3);
+        int[] expectedIds = [1, 2, 3];
+        resultIds.Should().BeEquivalentTo(expectedIds);
     }
 
     [Fact]

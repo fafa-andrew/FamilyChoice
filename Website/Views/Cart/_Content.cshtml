@@ -10,9 +10,7 @@
     {
         <div class="rounded-3xl border border-line bg-soft px-6 py-14 text-center">
             <h2 class="font-head font-bold text-3xl mb-3">Your basket is empty</h2>
-            <p class="text-mute mb-6">Pick something fresh for your family table.</p>
-            <a asp-controller="Home" asp-action="Index" asp-fragment="shop"
-               class="inline-flex items-center justify-center min-h-12 px-6 rounded-full bg-green text-white font-bold">Browse groceries</a>
+            <p class="text-mute">Pick something fresh for your family table.</p>
         </div>
     }
     else
@@ -37,53 +35,36 @@
                     <div class="divide-y divide-line">
                         @foreach (var item in Model.Items)
                         {
-                            var quantityId = $"{idPrefix}-quantity-{item.ProductVariantId}";
+                            var iconUrl = Url.Content(item.IconPath);
+                            var stepper = new CartStepper(item.ProductVariantId, item.Quantity);
 
-                            <article data-cart-line="@item.ProductVariantId" class="py-5 first:pt-0 last:pb-0">
-                                <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
-                                    <div>
-                                        <h3 class="font-head font-bold text-xl">@item.ProductName</h3>
-                                        <p class="text-sm text-mute">@item.SizeLabel</p>
-                                        @if (!item.IsAvailable)
-                                        {
-                                            <p class="text-sm font-bold text-brown mt-1">Unavailable</p>
-                                        }
-                                    </div>
-                                    <dl class="text-sm sm:text-right">
-                                        <div class="flex flex-wrap gap-x-3">
-                                            <dt class="text-mute">Price per pack</dt>
-                                            <dd>@item.UnitPriceLabel</dd>
-                                        </div>
-                                        <div class="flex flex-wrap items-baseline gap-x-3 mt-1">
-                                            <dt class="text-mute">Line total</dt>
-                                            <dd class="font-head font-bold text-xl">@item.TotalPriceLabel</dd>
-                                        </div>
-                                    </dl>
+                            <article data-cart-line="@item.ProductVariantId" class="flex gap-3 py-4 first:pt-0 last:pb-0">
+                                <div class="shrink-0 w-16 h-16 rounded-xl bg-soft grid place-items-center">
+                                    <img src="@iconUrl" width="44" height="44" alt=""/>
                                 </div>
-
-                                <div class="flex flex-wrap items-end justify-between gap-3">
-                                    @if (item.IsAvailable)
-                                    {
-                                        <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" asp-antiforgery="true" data-cart-form="true"
-                                              class="flex flex-wrap items-end gap-2">
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <h3 class="font-bold leading-tight">@item.ProductName</h3>
+                                            <p class="text-sm text-mute">@item.UnitPriceLabel · @item.SizeLabel</p>
+                                        </div>
+                                        <p class="font-head font-bold whitespace-nowrap">@item.TotalPriceLabel</p>
+                                    </div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+                                        @if (item.IsAvailable)
+                                        {
+                                            <partial name="_CartStepper" model="stepper"/>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-sm font-bold text-brown">Unavailable · @item.Quantity in basket</p>
+                                        }
+                                        <form asp-controller="Cart" asp-action="Remove" method="post" asp-antiforgery="true" data-cart-form="true">
                                             <input type="hidden" name="ProductVariantId" value="@item.ProductVariantId"/>
-                                            <div>
-                                                <label for="@quantityId" class="block text-sm font-semibold mb-1">Quantity</label>
-                                                <input id="@quantityId" name="Quantity" type="number" min="1" max="1000" step="1" value="@item.Quantity" required
-                                                       class="h-11 w-24 px-3 rounded-xl border border-line bg-bg"/>
-                                            </div>
-                                            <button type="submit" class="h-11 px-4 rounded-full bg-green text-white font-bold">Update</button>
+                                            <button type="submit" class="min-h-11 px-2 text-sm text-brown font-bold underline"
+                                                    aria-label="Remove @item.ProductName, @item.SizeLabel from your basket">Remove</button>
                                         </form>
-                                    }
-                                    else
-                                    {
-                                        <p class="text-sm text-mute">Quantity: @item.Quantity</p>
-                                    }
-                                    <form asp-controller="Cart" asp-action="Remove" method="post" asp-antiforgery="true" data-cart-form="true">
-                                        <input type="hidden" name="ProductVariantId" value="@item.ProductVariantId"/>
-                                        <button type="submit" class="min-h-11 px-3 text-brown font-bold underline"
-                                                aria-label="Remove @item.ProductName from your basket">Remove</button>
-                                    </form>
+                                    </div>
                                 </div>
                             </article>
                         }
@@ -105,6 +86,12 @@
 
             <aside class="rounded-3xl border border-line bg-soft p-5 md:p-6" aria-labelledby="@(idPrefix)-summary-heading">
                 <h2 id="@(idPrefix)-summary-heading" class="font-head font-bold text-2xl mb-5">Basket total</h2>
+                @if (Model.AmountToFreeDeliveryLabel is not null)
+                {
+                    <p class="rounded-2xl bg-card border border-line px-4 py-3 text-sm mb-5">
+                        Add <strong>@Model.AmountToFreeDeliveryLabel</strong> more for free delivery.
+                    </p>
+                }
                 <dl class="space-y-3 mb-6">
                     <div class="flex flex-wrap justify-between gap-2">
                         <dt>Subtotal</dt>

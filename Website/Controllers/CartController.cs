@@ -25,6 +25,15 @@ public class CartController(ICachedCartService cachedCartService) : Controller
         return PartialView("_Content", summary);
     }
 
+    [HttpGet]
+    public async Task<ActionResult> Stepper(int productVariantId, CancellationToken ct)
+    {
+        var cart = await cachedCartService.GetAsync(ct);
+        var quantity = cart.QuantitiesByVariantId.GetValueOrDefault(productVariantId);
+        var stepper = new CartStepper(productVariantId, quantity);
+        return PartialView("_CartStepper", stepper);
+    }
+
     [HttpPost]
     public Task<ActionResult> Add(CartItemViewModel model, CancellationToken ct)
     {
@@ -38,10 +47,10 @@ public class CartController(ICachedCartService cachedCartService) : Controller
     }
 
     [HttpPost]
-    public Task<ActionResult> UpdateQuantity(CartItemViewModel model, CancellationToken ct)
+    public Task<ActionResult> Decrease(int productVariantId, CancellationToken ct)
     {
-        var action = () => cachedCartService.UpdateItemQuantityAsync(model.ProductVariantId, model.Quantity, ct);
-        return RunAsync(action, "Quantity updated.");
+        var action = () => cachedCartService.DecreaseItemAsync(productVariantId, ct);
+        return RunAsync(action, "Basket updated.");
     }
 
     [HttpPost]

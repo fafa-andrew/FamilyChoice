@@ -1,5 +1,6 @@
 @{
     var contentUrl = Url.Action("DrawerContent", "Cart");
+    var stepperUrl = Url.Action("Stepper", "Cart");
 }
 
 <div id="cart-drawer-shell" class="fixed inset-0 z-50 invisible pointer-events-none" aria-hidden="true" inert>
@@ -23,7 +24,7 @@
                 <p>We couldn't load your basket. Please try again.</p>
                 <button type="button" data-cart-retry="true" class="min-h-11 mt-2 px-4 rounded-full bg-green text-white font-bold">Try again</button>
             </div>
-            <div id="cart-drawer-content" data-content-url="@contentUrl" aria-busy="false">
+            <div id="cart-drawer-content" data-content-url="@contentUrl" data-stepper-url="@stepperUrl" aria-busy="false">
                 <p role="status" class="text-mute py-6 text-center">Loading your basket…</p>
             </div>
         </div>

@@ -41,6 +41,7 @@ public class CachedCartServiceTests
         result.SubtotalLabel.Should().Be("GHS 0.00");
         result.DeliveryFeeLabel.Should().Be("GHS 0.00");
         result.TotalLabel.Should().Be("GHS 0.00");
+        result.AmountToFreeDeliveryLabel.Should().BeNull();
         result.HasUnavailableItems.Should().BeFalse();
         _store.Verify(x => x.SaveAsync(It.IsAny<CachedCart>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -163,6 +164,25 @@ public class CachedCartServiceTests
 
         result.DeliveryFeeLabel.Should().Be(expectedFee);
         result.TotalLabel.Should().Be(expectedTotal);
+    }
+
+    [Theory]
+    [InlineData(1L, "GHS 499.99")]
+    [InlineData(49_999L, "GHS 0.01")]
+    [InlineData(50_000L, null)]
+    [InlineData(50_001L, null)]
+    public async Task GetSummaryAsync_DeliveryThreshold_ReturnsAmountLeftForFreeDelivery(
+        long pricePesewas,
+        string? expectedAmount)
+    {
+        var quantities = new Dictionary<int, int> { [1] = 1 };
+        var cart = new CachedCart(quantities, null);
+        var variant = TestEntities.CreateVariant(id: 1, pricePesewas: pricePesewas);
+        var sut = CreateSut(cart, variant);
+
+        var result = await sut.GetSummaryAsync();
+
+        result.AmountToFreeDeliveryLabel.Should().Be(expectedAmount);
     }
 
     [Fact]
@@ -307,52 +327,6 @@ public class CachedCartServiceTests
         var act = () => sut.AddItemAsync(99, 1);
 
         await act.Should().ThrowAsync<RecordNotFoundException>();
-        _store.Verify(x => x.SaveAsync(It.IsAny<CachedCart>(), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task UpdateItemQuantityAsync_ExistingVariant_ReplacesQuantityAndPreservesNotes()
-    {
-        var quantities = new Dictionary<int, int> { [1] = 2 };
-        var cart = new CachedCart(quantities, "Ripe plantain only");
-        var variant = TestEntities.CreateVariant(id: 1);
-        var sut = CreateSut(cart, variant);
-
-        await sut.UpdateItemQuantityAsync(1, 6);
-
-        var expectedQuantities = new Dictionary<int, int> { [1] = 6 };
-        var expected = new CachedCart(expectedQuantities, "Ripe plantain only");
-        _savedCart.Should().BeEquivalentTo(expected);
-        quantities[1].Should().Be(2);
-    }
-
-    [Fact]
-    public async Task UpdateItemQuantityAsync_UnknownCartItem_ThrowsWithoutSaving()
-    {
-        var quantities = new Dictionary<int, int>();
-        var cart = new CachedCart(quantities, null);
-        var sut = CreateSut(cart);
-
-        var act = () => sut.UpdateItemQuantityAsync(99, 2);
-
-        await act.Should().ThrowAsync<InvalidOperationException>();
-        _store.Verify(x => x.SaveAsync(It.IsAny<CachedCart>(), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task UpdateItemQuantityAsync_VariantBecameUnavailable_ThrowsWithoutSaving()
-    {
-        var quantities = new Dictionary<int, int> { [1] = 2 };
-        var cart = new CachedCart(quantities, null);
-        var product = TestEntities.CreateProduct();
-        var variant = TestEntities.CreateVariant(id: 1, product: product);
-        product.MarkVariantUnavailable(variant.Sku);
-        var sut = CreateSut(cart, variant);
-
-        var act = () => sut.UpdateItemQuantityAsync(1, 3);
-
-        await act.Should().ThrowAsync<DomainException>();
-        quantities[1].Should().Be(2);
         _store.Verify(x => x.SaveAsync(It.IsAny<CachedCart>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

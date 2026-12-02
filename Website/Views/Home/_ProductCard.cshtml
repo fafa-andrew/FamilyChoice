@@ -1,3 +1,4 @@
+@using Application.Features.Carts
 @using Application.Features.Products
 @model ProductCard
 
@@ -5,7 +6,7 @@
     var iconUrl = Url.Content(Model.IconPath);
 }
 
-<article class="bg-card rounded-2xl border border-line p-4 flex flex-col">
+<article class="bg-card rounded-2xl border border-line p-4 flex flex-col hover:shadow-lg hover:-translate-y-0.5 transition motion-reduce:transition-none">
     <div class="rounded-xl aspect-[4/3] bg-soft grid place-items-center mb-4">
         <img src="@iconUrl" width="120" height="120" alt="" loading="lazy"/>
     </div>
@@ -18,16 +19,13 @@
     <dl class="mt-4 pt-4 border-t border-line space-y-3">
         @foreach (var variant in Model.Variants)
         {
-            <div>
+            var stepper = new CartStepper(variant.Id, variant.CartQuantity);
+
+            <div role="group" aria-label="@Model.Name, @variant.SizeLabel">
                 <dt class="text-sm mb-1">@variant.SizeLabel</dt>
                 <dd class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-head font-bold text-lg whitespace-nowrap">@variant.PriceLabel</span>
-                    <form asp-controller="Cart" asp-action="Add" method="post" asp-antiforgery="true" data-cart-form="true">
-                        <input type="hidden" name="ProductVariantId" value="@variant.Id"/>
-                        <input type="hidden" name="Quantity" value="1"/>
-                        <button type="submit" class="min-h-11 px-4 rounded-full bg-leaf text-[#33362f] font-bold hover:brightness-105"
-                                aria-label="Add @Model.Name, @variant.SizeLabel to your basket">Add</button>
-                    </form>
+                    <partial name="_CartStepper" model="stepper"/>
                 </dd>
             </div>
         }

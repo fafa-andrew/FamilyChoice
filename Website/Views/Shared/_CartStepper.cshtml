@@ -1,0 +1,28 @@
+@using Application.Features.Carts
+@model CartStepper
+
+<div data-cart-stepper="@Model.ProductVariantId">
+    @if (Model.Quantity == 0)
+    {
+        <form asp-controller="Cart" asp-action="Add" method="post" asp-antiforgery="true" data-cart-form="true">
+            <input type="hidden" name="ProductVariantId" value="@Model.ProductVariantId"/>
+            <input type="hidden" name="Quantity" value="1"/>
+            <button type="submit" class="h-10 px-4 rounded-full bg-leaf text-[#33362f] font-bold hover:brightness-105">Add</button>
+        </form>
+    }
+    else
+    {
+        <div class="flex items-center gap-1 bg-soft rounded-full">
+            <form asp-controller="Cart" asp-action="Decrease" method="post" asp-antiforgery="true" data-cart-form="true" class="contents">
+                <input type="hidden" name="ProductVariantId" value="@Model.ProductVariantId"/>
+                <button type="submit" class="w-9 h-9 rounded-full font-bold text-lg hover:bg-line" aria-label="Remove one">−</button>
+            </form>
+            <span class="w-6 text-center font-bold" aria-label="@Model.Quantity in your basket">@Model.Quantity</span>
+            <form asp-controller="Cart" asp-action="Add" method="post" asp-antiforgery="true" data-cart-form="true" class="contents">
+                <input type="hidden" name="ProductVariantId" value="@Model.ProductVariantId"/>
+                <input type="hidden" name="Quantity" value="1"/>
+                <button type="submit" class="w-9 h-9 rounded-full bg-green text-white font-bold text-lg" aria-label="Add one">+</button>
+            </form>
+        </div>
+    }
+</div>

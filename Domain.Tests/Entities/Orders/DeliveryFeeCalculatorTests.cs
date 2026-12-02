@@ -42,7 +42,7 @@ public class DeliveryFeeCalculatorTests
     [InlineData(long.MinValue)]
     public void Calculate_NegativeSubtotal_Throws(long subtotalPesewas)
     {
-        var act = () => DeliveryFeeCalculator.Calculate(subtotalPesewas);
+        Action act = () => DeliveryFeeCalculator.Calculate(subtotalPesewas);
 
         var exception = Assert.Throws<ArgumentOutOfRangeException>(act);
         Assert.Equal("subtotalPesewas", exception.ParamName);

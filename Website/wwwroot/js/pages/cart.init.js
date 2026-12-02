@@ -11,6 +11,7 @@ $(function () {
     const $pageContainer = $pageCart.parent();
     const $triggers = $("[data-cart-open]");
     const contentUrl = $content.attr("data-content-url");
+    const stepperUrl = $content.attr("data-stepper-url");
     let $returnFocus = $triggers.first();
     let isOpen = false;
     let saving = false;
@@ -68,6 +69,34 @@ $(function () {
             }
         });
         return request;
+    }
+
+    function replaceStepper($stepper, focusAction) {
+        const productVariantId = $stepper.attr("data-cart-stepper");
+        const hadFocus = $stepper.find(":focus").length > 0;
+
+        $.ajax({ url: stepperUrl, data: { productVariantId: productVariantId }, dataType: "html", cache: false })
+            .done(function (html) {
+                const $replacement = $(html);
+                $stepper.replaceWith($replacement);
+                if (!hadFocus) return;
+
+                const $sameButton = $replacement.find("form[action='" + focusAction + "'] button");
+                const $button = $sameButton.length ? $sameButton : $replacement.find("button").first();
+                $button.trigger("focus");
+            });
+    }
+
+    function refreshSteppers(productVariantId, focusAction) {
+        const $pageSteppers = $("[data-cart-stepper]").not("[data-cart-content] [data-cart-stepper]");
+        const $steppers = productVariantId
+            ? $pageSteppers.filter("[data-cart-stepper='" + productVariantId + "']")
+            : $pageSteppers.filter(function () { return $(this).find("form").length > 1; });
+
+        $steppers.each(function () {
+            const $stepper = $(this);
+            replaceStepper($stepper, focusAction);
+        });
     }
 
     function openCart($trigger) {
@@ -146,6 +175,7 @@ $(function () {
         const $form = $(this);
         const actionUrl = $form.attr("action");
         const formData = $form.serialize();
+        const productVariantId = $form.find("[name='ProductVariantId']").val();
         const $buttons = $("[data-cart-form] button[type='submit']");
         saving = true;
         if (loadRequest) loadRequest.abort();
@@ -155,6 +185,7 @@ $(function () {
         $.ajax({ url: actionUrl, method: "POST", data: formData, dataType: "json" })
             .then(function (response) {
                 notify(response.message);
+                refreshSteppers(productVariantId, actionUrl);
                 return refreshCart();
             }, function (xhr) {
                 const message = xhr.responseJSON?.message || "We couldn't update your basket. Please try again.";

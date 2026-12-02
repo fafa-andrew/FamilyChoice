@@ -130,13 +130,16 @@ public class ProductCatalogServiceTests
         result.Search.Should().BeNull();
         result.SelectedCategory.Should().BeNull();
         result.Categories.Should().HaveCount(6);
-        result.Categories.Keys.Should().BeEquivalentTo(
+        Category[] expectedCategories =
+        [
             Category.Proteins,
             Category.Vegetables,
             Category.GrainsAndNuts,
             Category.Staples,
             Category.Spices,
-            Category.Oils);
+            Category.Oils
+        ];
+        result.Categories.Keys.Should().BeEquivalentTo(expectedCategories);
     }
 
     [Fact]
